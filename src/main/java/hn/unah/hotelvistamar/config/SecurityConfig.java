@@ -2,6 +2,7 @@ package hn.unah.hotelvistamar.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -36,7 +37,12 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/vendor/**", "/img/**", "/favicon.ico", "/error/**", "/error").permitAll()
-                // Las reglas de cada módulo se agregan aquí a medida que se construyen
+                // Paso 2: usuarios, clientes y habitaciones
+                .requestMatchers("/usuarios/**", "/tipos-habitacion/**").hasRole("ADMINISTRADOR")
+                .requestMatchers(HttpMethod.GET, "/habitaciones").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                .requestMatchers("/habitaciones/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/clientes/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                // Las reglas de los demás módulos se agregan aquí a medida que se construyen
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")

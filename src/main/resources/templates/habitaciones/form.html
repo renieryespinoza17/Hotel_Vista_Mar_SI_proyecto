@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Habitación')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">HOSPEDAJE · HABITACIONES</div>
+        <h1 class="h4 fw-bold mb-0" th:text="${form.id == null} ? 'Nueva habitación' : 'Editar habitación'">Habitación</h1>
+    </div>
+    <div class="card hvm-card" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <form th:action="@{/habitaciones/guardar}" th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                <input type="hidden" th:field="*{id}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="numero">Número *</label>
+                        <input type="text" class="form-control" th:field="*{numero}" th:errorclass="is-invalid" maxlength="10" required placeholder="101">
+                        <div class="invalid-feedback" th:errors="*{numero}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="piso">Piso *</label>
+                        <input type="number" class="form-control" th:field="*{piso}" th:errorclass="is-invalid" min="1" max="20" required>
+                        <div class="invalid-feedback" th:errors="*{piso}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="idTipo">Tipo *</label>
+                        <select class="form-select" th:field="*{idTipo}" th:errorclass="is-invalid" required>
+                            <option value="">Seleccione…</option>
+                            <option th:each="t : ${tipos}" th:value="${t.id}"
+                                    th:text="${t.nombre} + ' · ' + ${t.capacidadMax} + ' pers. · L ' + ${t.precioBase}">Tipo</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idTipo}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="idEstado">Estado *</label>
+                        <select class="form-select" th:field="*{idEstado}" th:errorclass="is-invalid" required>
+                            <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}">Disponible</option>
+                        </select>
+                        <div class="form-text">El estado Ocupada lo ponen el check-in y el check-out.</div>
+                        <div class="invalid-feedback" th:errors="*{idEstado}"></div>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" th:field="*{activo}" th:errorclass="is-invalid">
+                            <label class="form-check-label" for="activo1">Habitación a la venta</label>
+                            <div class="invalid-feedback" th:errors="*{activo}"></div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="observaciones">Observaciones</label>
+                        <textarea class="form-control" th:field="*{observaciones}" th:errorclass="is-invalid" rows="2" maxlength="200"
+                                  placeholder="Vista, accesibilidad u otras notas"></textarea>
+                        <div class="invalid-feedback" th:errors="*{observaciones}"></div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a th:href="@{/habitaciones}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

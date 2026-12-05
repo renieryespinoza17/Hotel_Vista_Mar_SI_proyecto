@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Cliente')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">RECEPCIÓN · CLIENTES</div>
+        <h1 class="h4 fw-bold mb-0" th:text="${form.id == null} ? 'Nuevo cliente' : 'Editar cliente'">Cliente</h1>
+    </div>
+    <div class="card hvm-card" style="max-width: 860px;">
+        <div class="card-body p-4">
+            <form th:action="@{/clientes/guardar}" th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                <input type="hidden" th:field="*{id}">
+                <h2 class="h6 fw-bold text-muted mb-3">Identificación</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="idTipoDoc">Tipo de documento *</label>
+                        <select class="form-select" th:field="*{idTipoDoc}" th:errorclass="is-invalid" required>
+                            <option th:each="t : ${tiposDocumento}" th:value="${t.id}" th:text="${t.nombre}">DNI</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idTipoDoc}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="numeroDocumento">Número de documento *</label>
+                        <input type="text" class="form-control" th:field="*{numeroDocumento}" th:errorclass="is-invalid" maxlength="20" required
+                               placeholder="0601-1990-01234">
+                        <div class="form-text">DNI: 13 dígitos (con o sin guiones).</div>
+                        <div class="invalid-feedback" th:errors="*{numeroDocumento}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="idPais">Nacionalidad *</label>
+                        <select class="form-select" th:field="*{idPais}" th:errorclass="is-invalid" required>
+                            <option th:each="p : ${paises}" th:value="${p.id}" th:text="${p.nombre}">Honduras</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idPais}"></div>
+                    </div>
+                </div>
+                <h2 class="h6 fw-bold text-muted mb-3">Datos personales</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="nombre">Nombres *</label>
+                        <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="60" required>
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="apellido">Apellidos *</label>
+                        <input type="text" class="form-control" th:field="*{apellido}" th:errorclass="is-invalid" maxlength="60" required>
+                        <div class="invalid-feedback" th:errors="*{apellido}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="telefono">Teléfono *</label>
+                        <input type="tel" class="form-control" th:field="*{telefono}" th:errorclass="is-invalid" maxlength="20" required placeholder="9876-5432">
+                        <div class="invalid-feedback" th:errors="*{telefono}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="correo">Correo</label>
+                        <input type="email" class="form-control" th:field="*{correo}" th:errorclass="is-invalid" maxlength="100">
+                        <div class="invalid-feedback" th:errors="*{correo}"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="rtn">RTN (para facturar)</label>
+                        <input type="text" class="form-control" th:field="*{rtn}" th:errorclass="is-invalid" maxlength="14" inputmode="numeric" placeholder="14 dígitos">
+                        <div class="invalid-feedback" th:errors="*{rtn}"></div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a th:href="@{/clientes}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Tipo de habitación')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">ADMINISTRACIÓN · TIPOS DE HABITACIÓN</div>
+        <h1 class="h4 fw-bold mb-0" th:text="${form.id == null} ? 'Nuevo tipo de habitación' : 'Editar tipo de habitación'">Tipo</h1>
+    </div>
+    <div class="card hvm-card" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <form th:action="@{/tipos-habitacion/guardar}" th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                <input type="hidden" th:field="*{id}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="nombre">Nombre *</label>
+                        <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="40" required placeholder="Doble">
+                        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="capacidadMax">Capacidad máxima (personas) *</label>
+                        <input type="number" class="form-control" th:field="*{capacidadMax}" th:errorclass="is-invalid" min="1" max="12" required>
+                        <div class="invalid-feedback" th:errors="*{capacidadMax}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="precioBase">Precio base por noche (L) *</label>
+                        <input type="number" class="form-control" th:field="*{precioBase}" th:errorclass="is-invalid" min="0.01" step="0.01" required>
+                        <div class="invalid-feedback" th:errors="*{precioBase}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="recargoCheckin">Recargo por check-in anticipado (L) *</label>
+                        <input type="number" class="form-control" th:field="*{recargoCheckin}" th:errorclass="is-invalid" min="0" step="0.01" required>
+                        <div class="form-text">Se cobra si el huésped llega antes de las 3:00 p. m.</div>
+                        <div class="invalid-feedback" th:errors="*{recargoCheckin}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="descripcion">Descripción</label>
+                        <textarea class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid" rows="2" maxlength="200"
+                                  placeholder="Camas y comodidades"></textarea>
+                        <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a th:href="@{/tipos-habitacion}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

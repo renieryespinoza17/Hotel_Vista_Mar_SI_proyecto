@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Habitaciones')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">HOSPEDAJE</div>
+            <h1 class="h4 fw-bold mb-0">Habitaciones</h1>
+            <p class="text-muted small mb-0">Estado físico de cada habitación. La disponibilidad por fechas se ve en Reservaciones.</p>
+        </div>
+        <a th:href="@{/habitaciones/nueva}" class="btn hvm-btn-danger rounded-pill px-3" sec:authorize="hasRole('ADMINISTRADOR')">
+            <i class="bi bi-plus-lg"></i> Nueva habitación
+        </a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <form th:action="@{/habitaciones}" method="get" class="row g-2 mb-3">
+                <div class="col-sm-4 col-lg-3">
+                    <select name="tipo" class="form-select">
+                        <option value="">Todos los tipos</option>
+                        <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}" th:selected="${t.id == fTipo}">Tipo</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 col-lg-3">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == fEstado}">Estado</option>
+                    </select>
+                </div>
+                <div class="col-sm-4 col-lg-2">
+                    <select name="activo" class="form-select">
+                        <option value="">Activas e inactivas</option>
+                        <option value="true" th:selected="${fActivo != null and fActivo}">Solo activas</option>
+                        <option value="false" th:selected="${fActivo != null and !fActivo}">Solo inactivas</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn hvm-btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+                    <a th:href="@{/habitaciones}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>N.º</th><th>Piso</th><th>Tipo</th><th>Capacidad</th><th>Precio base</th><th>Estado</th><th>Observaciones</th>
+                        <th class="text-end" sec:authorize="hasRole('ADMINISTRADOR')">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${habitaciones.empty}"><td colspan="8" class="text-center text-muted py-4">No hay habitaciones con esos filtros.</td></tr>
+                    <tr th:each="h : ${habitaciones}" th:classappend="${!h.activo} ? 'text-muted'">
+                        <td class="fw-bold fs-6" th:text="${h.numero}">101</td>
+                        <td th:text="${h.piso}">1</td>
+                        <td th:text="${h.tipo.nombre}">Doble</td>
+                        <td><i class="bi bi-person"></i> <span th:text="${h.tipo.capacidadMax}">2</span></td>
+                        <td th:text="'L ' + ${#numbers.formatDecimal(h.tipo.precioBase, 1, 'COMMA', 2, 'POINT')}">L 0.00</td>
+                        <td>
+                            <span class="badge rounded-pill hvm-estado" th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(h.estado.nombre, ' ', '-'))}"
+                                  th:text="${h.estado.nombre}">Disponible</span>
+                            <span th:unless="${h.activo}" class="badge text-bg-secondary">Fuera de venta</span>
+                        </td>
+                        <td class="small" th:text="${h.observaciones != null ? h.observaciones : '—'}">—</td>
+                        <td class="text-end text-nowrap" sec:authorize="hasRole('ADMINISTRADOR')">
+                            <a th:href="@{/habitaciones/{id}/editar(id=${h.id})}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i> Editar</a>
+                            <form th:action="@{/habitaciones/{id}/activo(id=${h.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Confirma el cambio?');">
+                                <button type="submit" class="btn btn-sm" th:classappend="${h.activo} ? 'btn-outline-danger' : 'btn-outline-success'"
+                                        th:text="${h.activo} ? 'Retirar' : 'Activar'">Retirar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2 mb-0"><span th:text="${#lists.size(habitaciones)}">0</span> habitación(es)</p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

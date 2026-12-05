@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Usuario')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">ADMINISTRACIÓN · USUARIOS</div>
+        <h1 class="h4 fw-bold mb-0" th:text="${form.id == null} ? 'Nuevo usuario' : 'Editar usuario'">Usuario</h1>
+    </div>
+    <div class="card hvm-card" style="max-width: 760px;">
+        <div class="card-body p-4">
+            <form th:action="@{/usuarios/guardar}" th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                <input type="hidden" th:field="*{id}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="nombreCompleto">Nombre completo *</label>
+                        <input type="text" class="form-control" th:field="*{nombreCompleto}" th:errorclass="is-invalid" maxlength="100" required>
+                        <div class="invalid-feedback" th:errors="*{nombreCompleto}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="username">Usuario *</label>
+                        <input type="text" class="form-control" th:field="*{username}" th:errorclass="is-invalid" maxlength="40" required autocomplete="off">
+                        <div class="invalid-feedback" th:errors="*{username}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="correo">Correo</label>
+                        <input type="email" class="form-control" th:field="*{correo}" th:errorclass="is-invalid" maxlength="100">
+                        <div class="invalid-feedback" th:errors="*{correo}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="idRol">Rol *</label>
+                        <select class="form-select" th:field="*{idRol}" th:errorclass="is-invalid" required>
+                            <option value="">Seleccione…</option>
+                            <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}">Rol</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idRol}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="password">
+                            Contraseña <span th:text="${form.id == null} ? '*' : '(déjela vacía para no cambiarla)'"></span>
+                        </label>
+                        <input type="password" class="form-control" th:field="*{password}" th:errorclass="is-invalid" maxlength="72" autocomplete="new-password">
+                        <div class="form-text">Mínimo 8 caracteres, con al menos una letra y un número.</div>
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="confirmarPassword">Confirmar contraseña</label>
+                        <input type="password" class="form-control" th:field="*{confirmarPassword}" th:errorclass="is-invalid" maxlength="72" autocomplete="new-password">
+                        <div class="invalid-feedback" th:errors="*{confirmarPassword}"></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" th:field="*{activo}" th:errorclass="is-invalid">
+                            <label class="form-check-label" for="activo1">Cuenta activa</label>
+                            <div class="invalid-feedback" th:errors="*{activo}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-end mt-4">
+                    <a th:href="@{/usuarios}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -89,8 +89,8 @@ hotel-vista-mar/
 
 | Paso | Contenido | Requerimientos | Estado |
 |---|---|---|---|
-| 1 | Base del proyecto, Docker, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ |
-| 2 | Usuarios, clientes y habitaciones (CRUD con validaciones) | RF-02, RF-03, RF-04 | ⏳ |
+| 1 | Base del proyecto, Docker, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ Reniery |
+| 2 | Usuarios, clientes, habitaciones y tipos de habitación (CRUD con validaciones) | RF-02, RF-03, RF-04, RNF-11 | ✅ Olman |
 | 3 | Catálogos: servicios, salones, temporadas, políticas | RF-22, RF-32 | ⏳ |
 | 4 | Reservaciones: disponibilidad y registro | RF-05, RF-06, RF-07, RF-31, RF-33 | ⏳ |
 | 5 | Check-in, consumos, check-out y facturación con CAI | RF-08 a RF-11, RF-30, RF-34 | ⏳ |
