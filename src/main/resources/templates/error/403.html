@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5">
+    <div class="card hvm-card mx-auto text-center" style="max-width: 520px;">
+        <div class="card-body p-5">
+            <div class="display-5 text-danger mb-2"><i class="bi bi-shield-lock"></i></div>
+            <h1 class="h4 fw-bold">403 · Acceso denegado</h1>
+            <p class="text-muted">Su rol no tiene permiso para entrar a esta opción.</p>
+            <a th:href="@{/}" class="btn hvm-btn-primary rounded-pill px-4">Volver al inicio</a>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

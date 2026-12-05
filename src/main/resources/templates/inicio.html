@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div class="hvm-tag">PANEL PRINCIPAL</div>
+            <h1 class="h4 fw-bold mb-0">
+                Bienvenido, <span th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">usuario</span>
+            </h1>
+            <p class="text-muted small mb-0" th:text="${fechaHoy}">fecha</p>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- Indicadores del día -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi">
+                <div class="card-body">
+                    <div class="hvm-kpi-label"><i class="bi bi-box-arrow-in-right"></i> LLEGADAS HOY</div>
+                    <div class="hvm-kpi-value" th:text="${llegadasHoy}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi">
+                <div class="card-body">
+                    <div class="hvm-kpi-label"><i class="bi bi-box-arrow-right"></i> SALIDAS HOY</div>
+                    <div class="hvm-kpi-value" th:text="${salidasHoy}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi">
+                <div class="card-body">
+                    <div class="hvm-kpi-label"><i class="bi bi-calendar-event"></i> EVENTOS (7 DÍAS)</div>
+                    <div class="hvm-kpi-value" th:text="${eventosSemana}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi">
+                <div class="card-body">
+                    <div class="hvm-kpi-label"><i class="bi bi-tools"></i> TAREAS PENDIENTES</div>
+                    <div class="hvm-kpi-value text-danger" th:text="${tareasPendientes}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado físico de las habitaciones -->
+    <div class="card hvm-card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Estado de las habitaciones</h2>
+                <span class="text-muted small"><span th:text="${totalHabitaciones}">0</span> habitaciones activas</span>
+            </div>
+            <div class="row g-3">
+                <div class="col" th:each="e : ${estados}">
+                    <div class="hvm-estado" th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(e.key, ' ', '-'))}">
+                        <div class="small fw-semibold" th:text="${e.key}">Disponible</div>
+                        <div class="fs-3 fw-bold" th:text="${e.value}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

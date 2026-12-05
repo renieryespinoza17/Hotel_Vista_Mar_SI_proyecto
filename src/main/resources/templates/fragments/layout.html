@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Encabezado común: <head th:replace="~{fragments/layout :: head('Título')}"></head> -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Hotel Vista Mar'">Hotel Vista Mar</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<!-- Barra de navegación según el rol del usuario -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark hvm-navbar">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <span class="hvm-logo"><i class="bi bi-buildings"></i></span>
+            <span class="fw-bold">HOTEL VISTA MAR</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 hvm-menu">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}" th:classappend="${rutaActual == '/' ? 'active' : ''}">
+                        <i class="bi bi-house-door"></i> Inicio
+                    </a>
+                </li>
+                <!-- Los demás módulos se agregan aquí paso a paso -->
+            </ul>
+            <div class="d-flex align-items-center gap-3 text-white" sec:authorize="isAuthenticated()">
+                <div class="text-end lh-sm">
+                    <div class="fw-semibold small" th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">Usuario</div>
+                    <span class="badge hvm-badge-rol" th:if="${usuarioActual != null}" th:text="${usuarioActual.rol.nombre}">Rol</span>
+                </div>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                        <i class="bi bi-box-arrow-right"></i> Salir
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Mensajes de éxito o error enviados con RedirectAttributes (exito / error) -->
+<div th:fragment="alertas">
+    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-1"></i> <span th:text="${exito}">Guardado</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> <span th:text="${error}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="hvm-footer text-center small text-muted py-3">
+    Hotel Vista Mar · Sistema de Gestión de Reservaciones · UNAH Campus Choluteca · ISC-341 Sistemas de Información
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+</th:block>
+
+</body>
+</html>

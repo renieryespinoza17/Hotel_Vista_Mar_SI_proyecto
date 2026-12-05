@@ -1,0 +1,42 @@
+/* Hotel Vista Mar · estilos del sistema (mismos colores de los mockups) */
+:root {
+    --hvm-oscuro: #111827;
+    --hvm-rojo: #e11d2a;
+    --hvm-gris: #f3f4f6;
+    --hvm-texto: #1f2937;
+}
+body { color: var(--hvm-texto); }
+.hvm-bg { background: var(--hvm-gris); min-height: 100vh; }
+.hvm-login-bg { background: linear-gradient(135deg, #111827 0%, #1f2937 55%, #3a3d44 100%); }
+
+.hvm-navbar { background: var(--hvm-oscuro); }
+.hvm-navbar .navbar-brand { font-size: .95rem; letter-spacing: .5px; }
+.hvm-menu .nav-link { font-size: .8rem; font-weight: 600; letter-spacing: .4px; color: #9ca3af; text-transform: uppercase; }
+.hvm-menu .nav-link:hover { color: #fff; }
+.hvm-menu .nav-link.active { color: #fff; border-bottom: 2px solid var(--hvm-rojo); }
+.hvm-badge-rol { background: var(--hvm-rojo); font-size: .65rem; }
+
+.hvm-logo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+            border: 2px solid var(--hvm-rojo); border-radius: 6px; color: #fff; font-size: .95rem; }
+.hvm-logo-lg { width: 64px; height: 64px; font-size: 2rem; color: var(--hvm-oscuro); border-width: 3px; border-radius: 14px; }
+
+.hvm-card { border: 0; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.hvm-tag { color: var(--hvm-rojo); font-size: .7rem; font-weight: 700; letter-spacing: .8px; }
+
+.hvm-btn-primary { background: var(--hvm-oscuro); color: #fff; border: 0; }
+.hvm-btn-primary:hover, .hvm-btn-primary:focus { background: #000; color: #fff; }
+.hvm-btn-danger { background: var(--hvm-rojo); color: #fff; border: 0; }
+.hvm-btn-danger:hover { background: #b91c1c; color: #fff; }
+
+.hvm-kpi .hvm-kpi-label { font-size: .7rem; font-weight: 700; color: #4b5563; letter-spacing: .4px; }
+.hvm-kpi .hvm-kpi-value { font-size: 2rem; font-weight: 700; color: var(--hvm-oscuro); }
+
+.hvm-estado { border-radius: 12px; padding: .8rem 1rem; background: #f9fafb; border-left: 0; }
+.hvm-estado-disponible { background: #dcfce7; color: #166534; }
+.hvm-estado-ocupada { background: #dbeafe; color: #1e40af; }
+.hvm-estado-sucia { background: #fef3c7; color: #92400e; }
+.hvm-estado-en-limpieza { background: #e0f2fe; color: #075985; }
+.hvm-estado-mantenimiento { background: #fee2e2; color: #991b1b; }
+
+.table thead th { font-size: .72rem; color: #6b7280; letter-spacing: .4px; text-transform: uppercase; }
+.hvm-footer { border-top: 1px solid #e5e7eb; }

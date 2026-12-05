@@ -1,0 +1,34 @@
+# Base de datos MySQL 8 para el proyecto Hotel Vista Mar
+# Uso:  docker compose up -d      (la primera vez carga database/hotel_vista_mar.sql)
+# Si ya tienen otro contenedor MySQL en el puerto 3306, no hace falta este archivo:
+# basta con ejecutar el script en ese contenedor (ver README).
+#       docker compose down -v    (borra los datos para volver a cargar el script)
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hotel_vista_mar_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root2026
+      MYSQL_DATABASE: hotel_vista_mar
+      MYSQL_USER: hotel
+      MYSQL_PASSWORD: hotel2026
+      TZ: America/Tegucigalpa
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_spanish_ci
+      - --log-bin-trust-function-creators=1
+      - --default-time-zone=-06:00
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/hotel_vista_mar.sql:/docker-entrypoint-initdb.d/01_hotel_vista_mar.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot2026"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mysql_data:

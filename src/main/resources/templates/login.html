@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body class="hvm-login-bg">
+
+<main class="container">
+    <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-8 col-lg-5">
+            <div class="card hvm-card shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="hvm-logo hvm-logo-lg"><i class="bi bi-buildings"></i></span>
+                        <h1 class="h4 fw-bold mt-3 mb-0">Hotel Vista Mar</h1>
+                        <p class="text-muted small mb-0">Sistema de Gestión de Reservaciones</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                        <i class="bi bi-x-circle-fill"></i> Usuario o contraseña incorrectos.
+                    </div>
+                    <div th:if="${param.inactivo}" class="alert alert-warning py-2 small">
+                        <i class="bi bi-lock-fill"></i> Su cuenta está desactivada. Consulte con el administrador.
+                    </div>
+                    <div th:if="${param.salir}" class="alert alert-success py-2 small">
+                        <i class="bi bi-check-circle-fill"></i> Cerró sesión correctamente.
+                    </div>
+                    <div th:if="${param.expirada}" class="alert alert-info py-2 small">
+                        <i class="bi bi-clock-history"></i> Su sesión se cerró por inactividad. Ingrese de nuevo.
+                    </div>
+
+                    <form th:action="@{/login}" method="post" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="username" class="form-label small fw-semibold">Usuario</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" id="username" name="username" class="form-control"
+                                       required maxlength="40" autocomplete="username" autofocus>
+                                <div class="invalid-feedback">Escriba su usuario.</div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label small fw-semibold">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                <input type="password" id="password" name="password" class="form-control"
+                                       required maxlength="72" autocomplete="current-password">
+                                <div class="invalid-feedback">Escriba su contraseña.</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn hvm-btn-primary w-100 py-2 fw-semibold">
+                            Ingresar <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <p class="text-center text-muted small mt-3">UNAH Campus Choluteca · ISC-341 · Equipo 4</p>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // Validación en el navegador antes de enviar (además de la validación del servidor)
+    document.querySelectorAll('.needs-validation').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (!form.checkValidity()) { e.preventDefault(); e.stopPropagation(); }
+            form.classList.add('was-validated');
+        });
+    });
+</script>
+</body>
+</html>

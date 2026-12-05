@@ -1,0 +1,101 @@
+# Hotel Vista Mar · Sistema de Gestión de Reservaciones
+
+Proyecto final de **ISC-341 Sistemas de Información** · UNAH Campus Choluteca · III PAC 2026
+Equipo 4: Olman Fernando Moreno Izaguirre · Reniery Josué Espinoza
+Docente: Msc. Víctor Nahún Reyes Navas
+
+Aplicación web para el Hotel Vista Mar (Choluteca): reservaciones de habitaciones, salones de eventos,
+servicios adicionales, facturación con CAI, cierre de caja, mantenimiento de habitaciones y reportes para el gerente.
+
+## Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Presentación | Thymeleaf, HTML, CSS, Bootstrap 5, Bootstrap Icons |
+| Lógica de negocio | Java 17, Spring Boot 3.3 (Web, Security, Validation, Data JPA) |
+| Datos | MySQL 8 en Docker (puerto 3306) · DBeaver para administrar la base |
+| Herramientas | IntelliJ IDEA, Maven, Git y GitHub |
+
+## Cómo ejecutar el proyecto
+
+### 1. Crear la base de datos
+
+**Opción A · ya tienen un contenedor MySQL en el puerto 3306** (recomendada si ya lo usan):
+
+```bash
+docker ps                                  # ver el nombre del contenedor
+docker exec -i NOMBRE_CONTENEDOR mysql -uroot -pSU_CLAVE < database/hotel_vista_mar.sql
+```
+
+En Windows con PowerShell: `Get-Content database\hotel_vista_mar.sql | docker exec -i NOMBRE_CONTENEDOR mysql -uroot -pSU_CLAVE`
+
+También se puede abrir el script en DBeaver y ejecutarlo completo con **Alt + X**.
+
+**Opción B · contenedor nuevo con este proyecto** (si el puerto 3306 está libre):
+
+```bash
+docker compose up -d
+```
+
+La primera vez crea la base `hotel_vista_mar` y ejecuta el script (32 tablas, triggers, procedimiento,
+vistas y datos de prueba). Para volver a cargarlo desde cero: `docker compose down -v` y `docker compose up -d`.
+
+### 2. Conectarse con DBeaver
+
+| Campo | Valor |
+|---|---|
+| Host | localhost |
+| Puerto | **3306** |
+| Base de datos | hotel_vista_mar |
+| Usuario / contraseña | root y la clave de su contenedor (opción B: root / root2026) |
+
+En *Driver properties* poner `allowPublicKeyRetrieval = true` y `useSSL = false`.
+
+### 3. Ejecutar la aplicación (IntelliJ IDEA)
+
+1. *File → Open* y elegir la carpeta del proyecto (IntelliJ lo detecta como proyecto Maven).
+   Si la clave de root de su contenedor no es `root2026`, cámbienla en `src/main/resources/application.properties`.
+2. Esperar a que Maven descargue las dependencias.
+3. Ejecutar `HotelVistaMarApplication`.
+4. Abrir http://localhost:8080
+
+### Usuarios de prueba
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| gerente | Admin2026* | Administrador |
+| recepcion1 | Recep2026* | Recepcionista |
+| recepcion2 | Recep2026* | Recepcionista |
+| mantenimiento1 | Mant2026* | Mantenimiento |
+
+## Estructura
+
+```
+hotel-vista-mar/
+├── database/hotel_vista_mar.sql        Script completo de la base de datos
+├── docker-compose.yml                  MySQL 8 en el puerto 3306
+├── src/main/java/hn/unah/hotelvistamar
+│   ├── config/        Seguridad, inicio de sesión y datos comunes de las vistas
+│   ├── controller/    Controladores de cada pantalla
+│   ├── model/         Entidades JPA (tablas)
+│   ├── repository/    Acceso a datos (Spring Data JPA)
+│   └── service/       Reglas de negocio
+└── src/main/resources
+    ├── templates/     Vistas Thymeleaf
+    └── static/        CSS, Bootstrap e íconos (sin depender de internet)
+```
+
+## Avance del desarrollo
+
+| Paso | Contenido | Requerimientos | Estado |
+|---|---|---|---|
+| 1 | Base del proyecto, Docker, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ |
+| 2 | Usuarios, clientes y habitaciones (CRUD con validaciones) | RF-02, RF-03, RF-04 | ⏳ |
+| 3 | Catálogos: servicios, salones, temporadas, políticas | RF-22, RF-32 | ⏳ |
+| 4 | Reservaciones: disponibilidad y registro | RF-05, RF-06, RF-07, RF-31, RF-33 | ⏳ |
+| 5 | Check-in, consumos, check-out y facturación con CAI | RF-08 a RF-11, RF-30, RF-34 | ⏳ |
+| 6 | Turnos y cierre de caja | RF-27, RF-28, RF-29 | ⏳ |
+| 7 | Salones de eventos y cancelaciones | RF-12 a RF-16 | ⏳ |
+| 8 | Limpieza y mantenimiento | RF-23 a RF-26 | ⏳ |
+| 9 | Reportes, bitácora y exportación a PDF | RF-17 a RF-21 | ⏳ |
+| 10 | Pruebas, ajustes finales y manual | Todos | ⏳ |
