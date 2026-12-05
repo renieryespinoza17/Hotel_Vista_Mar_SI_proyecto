@@ -32,6 +32,11 @@
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a class="nav-link" th:href="@{/reservaciones}" th:classappend="${#strings.startsWith(rutaActual, '/reservaciones') ? 'active' : ''}">
+                        <i class="bi bi-calendar-check"></i> Reservaciones
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
                     <a class="nav-link" th:href="@{/clientes}" th:classappend="${#strings.startsWith(rutaActual, '/clientes') ? 'active' : ''}">
                         <i class="bi bi-people"></i> Clientes
                     </a>
@@ -44,12 +49,18 @@
                 <!-- Los demás módulos se agregan aquí paso a paso -->
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
-                       th:classappend="${#strings.startsWith(rutaActual, '/usuarios') or #strings.startsWith(rutaActual, '/tipos-habitacion') ? 'active' : ''}">
+                       th:classappend="${#strings.startsWith(rutaActual, '/usuarios') or #strings.startsWith(rutaActual, '/tipos-habitacion') or #strings.startsWith(rutaActual, '/catalogos') ? 'active' : ''}">
                         <i class="bi bi-gear"></i> Administración
                     </a>
                     <ul class="dropdown-menu dropdown-menu-dark">
                         <li><a class="dropdown-item" th:href="@{/usuarios}"><i class="bi bi-person-gear"></i> Usuarios</a></li>
                         <li><a class="dropdown-item" th:href="@{/tipos-habitacion}"><i class="bi bi-tags"></i> Tipos de habitación</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/catalogos/servicios}"><i class="bi bi-cup-hot"></i> Servicios adicionales</a></li>
+                        <li><a class="dropdown-item" th:href="@{/catalogos/salones}"><i class="bi bi-easel"></i> Salones</a></li>
+                        <li><a class="dropdown-item" th:href="@{/catalogos/temporadas}"><i class="bi bi-sun"></i> Temporadas</a></li>
+                        <li><a class="dropdown-item" th:href="@{/catalogos/politicas}"><i class="bi bi-arrow-counterclockwise"></i> Políticas de cancelación</a></li>
+                        <li><a class="dropdown-item" th:href="@{/catalogos/cai}"><i class="bi bi-receipt"></i> CAI (facturación)</a></li>
                     </ul>
                 </li>
             </ul>

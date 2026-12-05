@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Nueva reservación')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">HOSPEDAJE · RESERVACIONES</div>
+        <h1 class="h4 fw-bold mb-0">Nueva reservación</h1>
+        <p class="text-muted small mb-0">1. Busque la disponibilidad por fechas · 2. Elija las habitaciones y el cliente · 3. Guarde.</p>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- 1. Búsqueda de disponibilidad (RF-05) -->
+    <div class="card hvm-card mb-3">
+        <div class="card-body">
+            <form th:action="@{/reservaciones/nueva}" method="get" class="row g-2 align-items-end">
+                <input type="hidden" name="cliente" th:if="${form.idCliente != null}" th:value="${form.idCliente}">
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="bEntrada">Entrada</label>
+                    <input type="date" id="bEntrada" name="fechaEntrada" class="form-control" required
+                           th:value="${form.fechaEntrada}" th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="bSalida">Salida</label>
+                    <input type="date" id="bSalida" name="fechaSalida" class="form-control" required th:value="${form.fechaSalida}">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="bTipo">Tipo</label>
+                    <select id="bTipo" name="idTipo" class="form-select">
+                        <option value="">Todos</option>
+                        <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}" th:selected="${t.id == form.idTipo}">Tipo</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn hvm-btn-primary"><i class="bi bi-search"></i> Buscar disponibilidad</button>
+                </div>
+            </form>
+            <div th:if="${errorBusqueda}" class="alert alert-warning mt-3 mb-0 py-2"><i class="bi bi-exclamation-circle"></i> <span th:text="${errorBusqueda}"></span></div>
+        </div>
+    </div>
+
+    <!-- 2. Elegir habitaciones y datos de la reservación (RF-06) -->
+    <form th:if="${buscado != null and errorBusqueda == null}" th:action="@{/reservaciones/guardar}" th:object="${form}" method="post" novalidate>
+        <input type="hidden" th:field="*{fechaEntrada}">
+        <input type="hidden" th:field="*{fechaSalida}">
+        <input type="hidden" th:field="*{idTipo}">
+        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+        <div th:if="${#fields.hasErrors('fechaEntrada') or #fields.hasErrors('fechaSalida')}" class="alert alert-danger py-2">
+            <span th:errors="*{fechaEntrada}"></span> <span th:errors="*{fechaSalida}"></span>
+        </div>
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="card hvm-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h2 class="h6 fw-bold mb-0">Habitaciones disponibles</h2>
+                            <span class="small text-muted">
+                                <span th:text="${#temporals.format(form.fechaEntrada, 'dd/MM/yyyy')}"></span> →
+                                <span th:text="${#temporals.format(form.fechaSalida, 'dd/MM/yyyy')}"></span> ·
+                                <span th:text="${noches}">1</span> noche(s)
+                            </span>
+                        </div>
+                        <div th:if="${#fields.hasErrors('habitaciones')}" class="alert alert-danger py-2 small" th:errors="*{habitaciones}"></div>
+                        <div th:if="${disponibles.empty}" class="text-center text-muted py-5">
+                            <i class="bi bi-calendar-x fs-2"></i><br>No hay habitaciones libres en esas fechas. Pruebe con otras fechas u otro tipo.
+                        </div>
+                        <div class="table-responsive" th:unless="${disponibles.empty}">
+                            <table class="table align-middle mb-0">
+                                <thead><tr><th></th><th>N.º</th><th>Tipo</th><th>Capacidad</th><th>Precio por noche</th><th>Subtotal</th><th>Temporada</th></tr></thead>
+                                <tbody>
+                                <tr th:each="h : ${disponibles}" th:with="c=${precios[h.id]}">
+                                    <td><input class="form-check-input hvm-hab" type="checkbox" th:field="*{habitaciones}" th:value="${h.id}"
+                                               th:attr="data-subtotal=${c.subtotal},data-capacidad=${h.tipo.capacidadMax}"></td>
+                                    <td class="fw-bold" th:text="${h.numero}">101</td>
+                                    <td><span th:text="${h.tipo.nombre}">Doble</span>
+                                        <div class="small text-muted" th:if="${h.observaciones != null}" th:text="${h.observaciones}"></div></td>
+                                    <td><i class="bi bi-person"></i> <span th:text="${h.tipo.capacidadMax}">2</span></td>
+                                    <td th:text="'L ' + ${#numbers.formatDecimal(c.precioNoche, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                                    <td class="fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(c.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                                    <td>
+                                        <span th:if="${c.temporada != null}" class="badge text-bg-warning"
+                                              th:text="${c.temporada.nombre} + ' (' + ${c.nochesEnTemporada} + ' noche/s)'">Temporada</span>
+                                        <span th:if="${c.temporada == null}" class="text-muted small">—</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card hvm-card">
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-bold mb-3">Datos de la reservación</h2>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="idCliente">Cliente *</label>
+                            <select class="form-select" th:field="*{idCliente}" th:errorclass="is-invalid" required>
+                                <option value="">Seleccione…</option>
+                                <option th:each="cl : ${clientes}" th:value="${cl.id}"
+                                        th:text="${cl.apellido} + ', ' + ${cl.nombre} + ' · ' + ${cl.numeroDocumento}">Cliente</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{idCliente}"></div>
+                            <div class="form-text"><a th:href="@{/clientes/nuevo}" target="_blank"><i class="bi bi-person-plus"></i> Registrar cliente nuevo</a> y luego volver a buscar.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="idCanal">Canal *</label>
+                            <select class="form-select" th:field="*{idCanal}" th:errorclass="is-invalid" required>
+                                <option value="">Seleccione…</option>
+                                <option th:each="ca : ${canales}" th:value="${ca.id}" th:text="${ca.nombre}">Canal</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{idCanal}"></div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="numAdultos">Adultos *</label>
+                                <input type="number" class="form-control" th:field="*{numAdultos}" th:errorclass="is-invalid" min="1" max="40" required>
+                                <div class="invalid-feedback" th:errors="*{numAdultos}"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="numNinos">Niños</label>
+                                <input type="number" class="form-control" th:field="*{numNinos}" th:errorclass="is-invalid" min="0" max="40" required>
+                                <div class="invalid-feedback" th:errors="*{numNinos}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="observaciones">Observaciones</label>
+                            <textarea class="form-control" th:field="*{observaciones}" th:errorclass="is-invalid" rows="2" maxlength="255"
+                                      placeholder="Cuna, llegada tarde, factura con RTN…"></textarea>
+                            <div class="invalid-feedback" th:errors="*{observaciones}"></div>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" th:field="*{confirmada}">
+                            <label class="form-check-label small" for="confirmada1">Confirmada (si no, queda Pendiente)</label>
+                        </div>
+                        <div class="hvm-resumen mb-3">
+                            <div class="d-flex justify-content-between small"><span>Habitaciones</span><span id="resHab">0</span></div>
+                            <div class="d-flex justify-content-between small"><span>Capacidad</span><span id="resCap">0 personas</span></div>
+                            <div class="d-flex justify-content-between fw-bold fs-5 mt-1"><span>Total alojamiento</span><span id="resTotal">L 0.00</span></div>
+                            <div class="small text-danger d-none" id="resAviso">La capacidad no alcanza para todos los huéspedes.</div>
+                        </div>
+                        <button type="submit" class="btn hvm-btn-danger w-100 rounded-pill py-2"><i class="bi bi-check2-circle"></i> Guardar reservación</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    // Resumen en vivo: total y capacidad de las habitaciones marcadas (el servidor vuelve a validar todo)
+    (function () {
+        const checks = document.querySelectorAll('.hvm-hab');
+        const ad = document.getElementById('numAdultos'), ni = document.getElementById('numNinos');
+        if (!checks.length) return;
+        const fmt = n => 'L ' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        function actualizar() {
+            let total = 0, cap = 0, n = 0;
+            checks.forEach(c => { if (c.checked) { n++; total += parseFloat(c.dataset.subtotal); cap += parseInt(c.dataset.capacidad); } });
+            const huespedes = (parseInt(ad.value) || 0) + (parseInt(ni.value) || 0);
+            document.getElementById('resHab').textContent = n;
+            document.getElementById('resCap').textContent = cap + ' personas';
+            document.getElementById('resTotal').textContent = fmt(total);
+            document.getElementById('resAviso').classList.toggle('d-none', n === 0 || cap >= huespedes);
+        }
+        checks.forEach(c => c.addEventListener('change', actualizar));
+        [ad, ni].forEach(i => i && i.addEventListener('input', actualizar));
+        actualizar();
+    })();
+</script>
+</body>
+</html>

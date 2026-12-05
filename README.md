@@ -87,15 +87,12 @@ hotel-vista-mar/
 
 ## Avance del desarrollo
 
-| Paso | Contenido | Requerimientos | Estado |
+| Paso | Contenido | Requerimientos | Commit |
 |---|---|---|---|
-| 1 | Base del proyecto, Docker, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ Reniery |
-| 2 | Usuarios, clientes, habitaciones y tipos de habitación (CRUD con validaciones) | RF-02, RF-03, RF-04, RNF-11 | ✅ Olman |
-| 3 | Catálogos: servicios, salones, temporadas, políticas | RF-22, RF-32 | ⏳ |
-| 4 | Reservaciones: disponibilidad y registro | RF-05, RF-06, RF-07, RF-31, RF-33 | ⏳ |
-| 5 | Check-in, consumos, check-out y facturación con CAI | RF-08 a RF-11, RF-30, RF-34 | ⏳ |
-| 6 | Turnos y cierre de caja | RF-27, RF-28, RF-29 | ⏳ |
-| 7 | Salones de eventos y cancelaciones | RF-12 a RF-16 | ⏳ |
-| 8 | Limpieza y mantenimiento | RF-23 a RF-26 | ⏳ |
-| 9 | Reportes, bitácora y exportación a PDF | RF-17 a RF-21 | ⏳ |
-| 10 | Pruebas, ajustes finales y manual | Todos | ⏳ |
+| 1 | Base del proyecto, conexión a MySQL, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ Reniery |
+| 2 | Usuarios, clientes, habitaciones y tipos de habitación con validaciones | RF-02, RF-03, RF-04, RNF-11 | ✅ Olman |
+| 3 | Catálogos (servicios, salones, temporadas, políticas de cancelación, CAI) y reservaciones: disponibilidad, registro con varias habitaciones, temporada por noche, confirmación y cancelación con política | RF-05, RF-06, RF-07, RF-22, RF-31, RF-32, RNF-12 | ✅ Reniery |
+| 4 | Check-in, consumos, check-out, factura con CAI, turnos y cierre de caja | RF-08 a RF-11, RF-27 a RF-30, RF-34 | ⏳ Olman |
+| 5 | Salones de eventos con cancelación y reembolso, limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ⏳ Reniery |
+| 6 | Reportes del gerente, bitácora, exportación a PDF y pruebas | RF-17 a RF-21, RF-26, RF-29, RF-33 | ⏳ Olman |
+| 7 | Diseño final de todas las pantallas | — | ⏳ Los dos |

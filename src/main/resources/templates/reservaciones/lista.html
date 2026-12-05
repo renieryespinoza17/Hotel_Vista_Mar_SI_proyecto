@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reservaciones')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">HOSPEDAJE</div>
+            <h1 class="h4 fw-bold mb-0">Reservaciones</h1>
+            <p class="text-muted small mb-0">Busque por código, cliente o documento, y filtre por estado o fecha de entrada.</p>
+        </div>
+        <a th:href="@{/reservaciones/nueva}" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-calendar-plus"></i> Nueva reservación</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <form th:action="@{/reservaciones}" method="get" class="row g-2 mb-3">
+                <div class="col-md-4 col-lg-3">
+                    <input type="search" name="q" th:value="${q}" class="form-control" maxlength="60" placeholder="Código, cliente o documento">
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == fEstado}">Estado</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2"><input type="date" name="desde" th:value="${desde}" class="form-control" title="Entrada desde"></div>
+                <div class="col-6 col-md-2"><input type="date" name="hasta" th:value="${hasta}" class="form-control" title="Entrada hasta"></div>
+                <div class="col-auto">
+                    <button class="btn hvm-btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+                    <a th:href="@{/reservaciones}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Código</th><th>Cliente</th><th>Entrada</th><th>Salida</th><th>Noches</th><th>Habitaciones</th><th>Huéspedes</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${reservaciones.empty}"><td colspan="10" class="text-center text-muted py-4">No hay reservaciones con esos filtros.</td></tr>
+                    <tr th:each="r : ${reservaciones.content}">
+                        <td class="fw-bold font-monospace" th:text="${r.codigo}">RV</td>
+                        <td th:text="${r.cliente.nombreCompleto}">Cliente</td>
+                        <td th:text="${#temporals.format(r.fechaEntrada, 'dd/MM/yyyy')}">01/01</td>
+                        <td th:text="${#temporals.format(r.fechaSalida, 'dd/MM/yyyy')}">02/01</td>
+                        <td th:text="${r.noches}">1</td>
+                        <td><span th:each="h, st : ${r.habitaciones}" th:text="${h.habitacion.numero} + (${st.last} ? '' : ', ')">101</span></td>
+                        <td th:text="${r.huespedes}">2</td>
+                        <td class="text-nowrap" th:text="'L ' + ${#numbers.formatDecimal(r.totalAlojamiento, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                        <td><span class="badge" th:classappend="${'hvm-res-' + #strings.toLowerCase(#strings.replace(r.estado.nombre, ' ', '-'))}" th:text="${r.estado.nombre}">Estado</span></td>
+                        <td class="text-end"><a th:href="@{/reservaciones/{id}(id=${r.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${reservaciones.totalPages > 1}" class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <li class="page-item" th:classappend="${reservaciones.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/reservaciones(q=${q}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${reservaciones.number - 1})}">Anterior</a></li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, reservaciones.totalPages - 1)}" th:classappend="${i == reservaciones.number} ? 'active'">
+                        <a class="page-link" th:href="@{/reservaciones(q=${q}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${i})}" th:text="${i + 1}">1</a></li>
+                    <li class="page-item" th:classappend="${reservaciones.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/reservaciones(q=${q}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${reservaciones.number + 1})}">Siguiente</a></li>
+                </ul>
+            </nav>
+            <p class="small text-muted mt-2 mb-0"><span th:text="${reservaciones.totalElements}">0</span> reservación(es)</p>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

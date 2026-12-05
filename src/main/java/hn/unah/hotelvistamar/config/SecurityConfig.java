@@ -42,6 +42,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/habitaciones").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers("/habitaciones/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/clientes/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                // Paso 3: catálogos y reservaciones
+                .requestMatchers("/catalogos/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/reservaciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 // Las reglas de los demás módulos se agregan aquí a medida que se construyen
                 .anyRequest().authenticated())
             .formLogin(form -> form

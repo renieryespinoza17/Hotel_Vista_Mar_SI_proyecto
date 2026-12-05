@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Reservación')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+        <div>
+            <div class="hvm-tag">HOSPEDAJE · RESERVACIONES</div>
+            <h1 class="h4 fw-bold mb-1">
+                Reservación <span class="font-monospace" th:text="${r.codigo}">RV</span>
+                <span class="badge align-middle fs-6" th:classappend="${'hvm-res-' + #strings.toLowerCase(#strings.replace(r.estado.nombre, ' ', '-'))}"
+                      th:text="${r.estado.nombre}">Estado</span>
+            </h1>
+            <p class="text-muted small mb-0">
+                Registrada el <span th:text="${r.fechaRegistro != null ? #temporals.format(r.fechaRegistro, 'dd/MM/yyyy HH:mm') : ''}"></span>
+                por <span th:text="${r.usuario.nombreCompleto}"></span> · Canal: <span th:text="${r.canal.nombre}"></span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/reservaciones}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Volver</a>
+            <form th:if="${r.estado.nombre == 'Pendiente'}" th:action="@{/reservaciones/{id}/confirmar(id=${r.id})}" method="post">
+                <button class="btn btn-success rounded-pill px-3"><i class="bi bi-check2"></i> Confirmar</button>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="card hvm-card mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <div class="small text-muted">Cliente</div>
+                            <div class="fw-bold" th:text="${r.cliente.nombreCompleto}">Cliente</div>
+                            <div class="small"><span th:text="${r.cliente.tipoDocumento.nombre}"></span> <span th:text="${r.cliente.numeroDocumento}"></span></div>
+                            <div class="small"><i class="bi bi-telephone"></i> <span th:text="${r.cliente.telefono}"></span></div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="small text-muted">Entrada</div>
+                            <div class="fw-bold" th:text="${#temporals.format(r.fechaEntrada, 'dd/MM/yyyy')}">01/01</div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="small text-muted">Salida</div>
+                            <div class="fw-bold" th:text="${#temporals.format(r.fechaSalida, 'dd/MM/yyyy')}">02/01</div>
+                        </div>
+                        <div class="col-6 col-md-1">
+                            <div class="small text-muted">Noches</div>
+                            <div class="fw-bold" th:text="${r.noches}">1</div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <div class="small text-muted">Huéspedes</div>
+                            <div class="fw-bold"><span th:text="${r.numAdultos}"></span> ad. · <span th:text="${r.numNinos}"></span> niñ.</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 small" th:if="${r.observaciones != null}"><i class="bi bi-chat-left-text"></i> <span th:text="${r.observaciones}"></span></div>
+                </div>
+            </div>
+            <div class="card hvm-card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">Habitaciones</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>N.º</th><th>Tipo</th><th>Precio por noche</th><th>Temporada</th><th>Check-in</th><th>Check-out</th><th class="text-end">Subtotal</th></tr></thead>
+                            <tbody>
+                            <tr th:each="h : ${r.habitaciones}">
+                                <td class="fw-bold" th:text="${h.habitacion.numero}">101</td>
+                                <td th:text="${h.habitacion.tipo.nombre}">Doble</td>
+                                <td th:text="'L ' + ${#numbers.formatDecimal(h.precioNoche, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                                <td><span th:if="${h.temporada != null}" class="badge text-bg-warning" th:text="${h.temporada.nombre}"></span><span th:if="${h.temporada == null}" class="text-muted">—</span></td>
+                                <td class="small" th:text="${h.checkinReal != null ? #temporals.format(h.checkinReal, 'dd/MM HH:mm') : '—'}">—</td>
+                                <td class="small" th:text="${h.checkoutReal != null ? #temporals.format(h.checkoutReal, 'dd/MM HH:mm') : '—'}">—</td>
+                                <td class="text-end fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(h.subtotalAlojamiento, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr><td colspan="6" class="text-end fw-bold">Total alojamiento (sin impuestos)</td>
+                                <td class="text-end fw-bold fs-5" th:text="'L ' + ${#numbers.formatDecimal(r.totalAlojamiento, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">El precio por noche queda guardado: si la tarifa cambia después, esta reservación no cambia.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Cancelación ya registrada -->
+            <div class="card hvm-card border-danger" th:if="${cancelacion != null}">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold text-danger"><i class="bi bi-x-octagon"></i> Reservación cancelada</h2>
+                    <p class="small mb-2" th:text="${cancelacion.motivo}">motivo</p>
+                    <ul class="list-unstyled small mb-0">
+                        <li>Fecha: <span th:text="${#temporals.format(cancelacion.fechaCancelacion, 'dd/MM/yyyy HH:mm')}"></span></li>
+                        <li>Política: <span th:text="${cancelacion.politica.descripcion}"></span></li>
+                        <li>Pagado: L <span th:text="${cancelacion.montoPagado}"></span></li>
+                        <li class="fw-bold">Reembolso: L <span th:text="${cancelacion.montoReembolso}"></span></li>
+                        <li>Retenido por el hotel: L <span th:text="${cancelacion.montoRetenido}"></span></li>
+                        <li>Registró: <span th:text="${cancelacion.usuario.nombreCompleto}"></span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Cancelar (RF-31) -->
+            <div class="card hvm-card" th:if="${r.esCancelable()}">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-2"><i class="bi bi-x-circle"></i> Cancelar reservación</h2>
+                    <div th:if="${sinPolitica}" class="alert alert-warning small py-2" th:text="${sinPolitica}"></div>
+                    <div th:if="${vistaCancelacion != null}">
+                        <p class="small text-muted mb-2">Si se cancela hoy faltan <b th:text="${vistaCancelacion.diasAnticipacion}">0</b> día(s) para la entrada.</p>
+                        <ul class="list-unstyled small mb-3">
+                            <li>Política: <b th:text="${vistaCancelacion.politica.descripcion}"></b></li>
+                            <li>Pagado hasta hoy: L <span th:text="${vistaCancelacion.montoPagado}"></span></li>
+                            <li>Reembolso: L <b th:text="${vistaCancelacion.reembolso}"></b></li>
+                            <li>Retiene el hotel: L <span th:text="${vistaCancelacion.retenido}"></span></li>
+                        </ul>
+                        <form th:action="@{/reservaciones/{id}/cancelar(id=${r.id})}" method="post"
+                              onsubmit="return confirm('¿Cancelar la reservación? Esta acción no se puede deshacer.');">
+                            <label class="form-label small fw-semibold" for="motivo">Motivo *</label>
+                            <textarea id="motivo" name="motivo" class="form-control mb-2" rows="2" minlength="5" maxlength="200" required
+                                      placeholder="Motivo que indica el cliente"></textarea>
+                            <button class="btn btn-outline-danger w-100 rounded-pill">Cancelar reservación</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card hvm-card" th:if="${!r.esCancelable() and cancelacion == null}">
+                <div class="card-body small text-muted">
+                    <i class="bi bi-info-circle"></i> El check-in, los consumos y el check-out de esta reservación se registran en el módulo de estadías.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

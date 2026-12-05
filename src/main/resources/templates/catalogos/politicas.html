@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Políticas de cancelación')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">ADMINISTRACIÓN · CATÁLOGOS</div>
+        <h1 class="h4 fw-bold mb-0">Políticas de cancelación</h1>
+        <p class="text-muted small mb-0">Porcentaje que se devuelve según los días de anticipación. Se aplica la regla con más días que el cliente cumpla.</p>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card hvm-card h-100"><div class="card-body">
+                <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Aplica a</th><th>Anticipación</th><th>Reembolso</th><th>Descripción</th><th class="text-end">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${politicas}" th:classappend="${!p.activo} ? 'text-muted'">
+                        <td><span class="badge" th:classappend="${p.aplicaA == 'Evento'} ? 'text-bg-warning' : 'text-bg-info'"
+                                  th:text="${p.aplicaA == 'Evento'} ? 'Eventos' : 'Habitaciones'">Habitaciones</span></td>
+                        <td th:text="${p.diasMinAnticipacion} + ' días o más'">3 días o más</td>
+                        <td class="fw-bold" th:text="${p.porcentajeReembolso} + ' %'">100 %</td>
+                        <td class="small" th:text="${p.descripcion}">desc</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/catalogos/politicas(editar=${p.id})}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                            <form th:action="@{/catalogos/politicas/{id}/activo(id=${p.id})}" method="post" class="d-inline">
+                                <button class="btn btn-sm" th:classappend="${p.activo} ? 'btn-outline-danger' : 'btn-outline-success'" th:text="${p.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card hvm-card"><div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3" th:text="${form.id == null} ? 'Nueva regla' : 'Editar regla'">Formulario</h2>
+                <form th:action="@{/catalogos/politicas/guardar}" th:object="${form}" method="post" novalidate>
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="aplicaA">Aplica a *</label>
+                            <select class="form-select" th:field="*{aplicaA}" th:errorclass="is-invalid" required>
+                                <option value="Habitacion">Reservaciones de habitación</option>
+                                <option value="Evento">Eventos en salones</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{aplicaA}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="diasMinAnticipacion">Días mínimos de anticipación *</label>
+                            <input type="number" class="form-control" th:field="*{diasMinAnticipacion}" th:errorclass="is-invalid" min="0" max="365" required>
+                            <div class="invalid-feedback" th:errors="*{diasMinAnticipacion}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="porcentajeReembolso">Reembolso (%) *</label>
+                            <input type="number" class="form-control" th:field="*{porcentajeReembolso}" th:errorclass="is-invalid" min="0" max="100" step="0.01" required>
+                            <div class="invalid-feedback" th:errors="*{porcentajeReembolso}"></div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="descripcion">Texto para el cliente *</label>
+                            <input type="text" class="form-control" th:field="*{descripcion}" th:errorclass="is-invalid" maxlength="150" required placeholder="Cancelación con 3 días o más: reembolso total">
+                            <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" th:field="*{activo}" th:errorclass="is-invalid">
+                                <label class="form-check-label" for="activo1">Regla activa</label>
+                                <div class="invalid-feedback" th:errors="*{activo}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a th:href="@{/catalogos/politicas}" class="btn btn-outline-secondary rounded-pill px-4" th:text="${form.id == null} ? 'Limpiar' : 'Cancelar'">Cancelar</a>
+                        <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

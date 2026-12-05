@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Temporadas')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">ADMINISTRACIÓN · CATÁLOGOS</div>
+        <h1 class="h4 fw-bold mb-0">Temporadas</h1>
+        <p class="text-muted small mb-0">Ajuste de precio por fechas (RF-32). Se aplica solo a cada noche que cae dentro de la temporada.</p>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card hvm-card h-100"><div class="card-body">
+                <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Temporada</th><th>Desde</th><th>Hasta</th><th>Ajuste</th><th class="text-end">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${temporadas.empty}"><td colspan="5" class="text-center text-muted py-4">No hay temporadas.</td></tr>
+                    <tr th:each="t : ${temporadas}">
+                        <td class="fw-semibold" th:text="${t.nombre}">Temporada</td>
+                        <td th:text="${#temporals.format(t.fechaInicio, 'dd/MM/yyyy')}">01/01</td>
+                        <td th:text="${#temporals.format(t.fechaFin, 'dd/MM/yyyy')}">01/01</td>
+                        <td><span class="badge" th:classappend="${t.ajustePorcentaje.signum() >= 0} ? 'text-bg-danger' : 'text-bg-success'"
+                                  th:text="(${t.ajustePorcentaje.signum() > 0} ? '+' : '') + ${t.ajustePorcentaje} + ' %'">+20 %</span></td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/catalogos/temporadas(editar=${t.id})}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                            <form th:action="@{/catalogos/temporadas/{id}/eliminar(id=${t.id})}" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar esta temporada? Solo se puede si no se ha aplicado en reservaciones.');">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card hvm-card"><div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3" th:text="${form.id == null} ? 'Nueva temporada' : 'Editar temporada'">Formulario</h2>
+                <form th:action="@{/catalogos/temporadas/guardar}" th:object="${form}" method="post" novalidate>
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="nombre">Nombre *</label>
+                            <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="40" required placeholder="Semana Santa 2027">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="fechaInicio">Desde *</label>
+                            <input type="date" class="form-control" th:field="*{fechaInicio}" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{fechaInicio}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="fechaFin">Hasta *</label>
+                            <input type="date" class="form-control" th:field="*{fechaFin}" th:errorclass="is-invalid" required>
+                            <div class="invalid-feedback" th:errors="*{fechaFin}"></div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="ajustePorcentaje">Ajuste (%) *</label>
+                            <input type="number" class="form-control" th:field="*{ajustePorcentaje}" th:errorclass="is-invalid" min="-50" max="100" step="0.01" required>
+                            <div class="form-text">Positivo sube el precio (temporada alta); negativo lo baja (temporada baja). Ejemplo: 20 o -10.</div>
+                            <div class="invalid-feedback" th:errors="*{ajustePorcentaje}"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a th:href="@{/catalogos/temporadas}" class="btn btn-outline-secondary rounded-pill px-4" th:text="${form.id == null} ? 'Limpiar' : 'Cancelar'">Cancelar</a>
+                        <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Servicios adicionales')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">ADMINISTRACIÓN · CATÁLOGOS</div>
+        <h1 class="h4 fw-bold mb-0">Servicios adicionales</h1>
+        <p class="text-muted small mb-0">Precio vigente de cada servicio. El precio cobrado se guarda en cada consumo, así que cambiarlo no afecta lo ya facturado.</p>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card hvm-card h-100"><div class="card-body">
+                <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Servicio</th><th>Categoría</th><th>Precio</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${servicios}" th:classappend="${!s.activo} ? 'text-muted'">
+                        <td class="fw-semibold" th:text="${s.nombre}">Servicio</td>
+                        <td><span th:text="${s.categoria.nombre}">Cat</span>
+                            <span class="badge" th:classappend="${s.categoria.aplicaA == 'Evento'} ? 'text-bg-warning' : 'text-bg-info'"
+                                  th:text="${s.categoria.aplicaA == 'Evento'} ? 'Eventos' : 'Huéspedes'">Huéspedes</span></td>
+                        <td class="text-nowrap"><span th:text="'L ' + ${#numbers.formatDecimal(s.precio, 1, 'COMMA', 2, 'POINT')}">L 0.00</span> <small class="text-muted" th:text="${s.unidad}"></small></td>
+                        <td><span th:if="${s.activo}" class="badge text-bg-success">Activo</span><span th:unless="${s.activo}" class="badge text-bg-secondary">Inactivo</span></td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/catalogos/servicios(editar=${s.id})}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
+                            <form th:action="@{/catalogos/servicios/{id}/activo(id=${s.id})}" method="post" class="d-inline">
+                                <button class="btn btn-sm" th:classappend="${s.activo} ? 'btn-outline-danger' : 'btn-outline-success'" th:text="${s.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card hvm-card"><div class="card-body p-4">
+                <h2 class="h6 fw-bold mb-3" th:text="${form.id == null} ? 'Nuevo servicio' : 'Editar servicio'">Formulario</h2>
+                <form th:action="@{/catalogos/servicios/guardar}" th:object="${form}" method="post" novalidate>
+                    <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="idCategoria">Categoría *</label>
+                            <select class="form-select" th:field="*{idCategoria}" th:errorclass="is-invalid" required>
+                                <option value="">Seleccione…</option>
+                                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre} + (${c.aplicaA == 'Evento'} ? ' (eventos)' : ' (huéspedes)')">Cat</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{idCategoria}"></div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold" for="nombre">Nombre *</label>
+                            <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="60" required placeholder="Desayuno buffet">
+                            <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="precio">Precio (L) *</label>
+                            <input type="number" class="form-control" th:field="*{precio}" th:errorclass="is-invalid" min="0.01" step="0.01" required>
+                            <div class="invalid-feedback" th:errors="*{precio}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold" for="unidad">Unidad *</label>
+                            <input type="text" class="form-control" th:field="*{unidad}" th:errorclass="is-invalid" maxlength="20" required placeholder="por persona" list="unidades">
+                            <datalist id="unidades"><option value="por persona"><option value="por pieza"><option value="por viaje"><option value="por evento"><option value="por hora"></datalist>
+                            <div class="invalid-feedback" th:errors="*{unidad}"></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" th:field="*{activo}" th:errorclass="is-invalid">
+                                <label class="form-check-label" for="activo1">Servicio disponible</label>
+                                <div class="invalid-feedback" th:errors="*{activo}"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a th:href="@{/catalogos/servicios}" class="btn btn-outline-secondary rounded-pill px-4" th:text="${form.id == null} ? 'Limpiar' : 'Cancelar'">Cancelar</a>
+                        <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
+                    </div>
+                </form>
+            </div></div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
