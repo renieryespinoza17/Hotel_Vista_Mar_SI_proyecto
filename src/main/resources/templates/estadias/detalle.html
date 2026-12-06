@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Estadía')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+        <div>
+            <div class="hvm-tag">RECEPCIÓN · ESTADÍA</div>
+            <h1 class="h4 fw-bold mb-1">
+                <span th:text="${r.cliente.nombreCompleto}">Cliente</span>
+                <span class="badge align-middle fs-6" th:classappend="${'hvm-res-' + #strings.toLowerCase(#strings.replace(r.estado.nombre, ' ', '-'))}"
+                      th:text="${r.estado.nombre}">Estado</span>
+            </h1>
+            <p class="text-muted small mb-0">
+                Reservación <a class="font-monospace" th:href="@{/reservaciones/{id}(id=${r.id})}" th:text="${r.codigo}">RV</a> ·
+                <span th:text="${#temporals.format(r.fechaEntrada, 'dd/MM/yyyy')}"></span> al
+                <span th:text="${#temporals.format(r.fechaSalida, 'dd/MM/yyyy')}"></span> ·
+                <span th:text="${r.noches}"></span> noche(s) · <span th:text="${r.huespedes}"></span> huésped(es)
+            </p>
+        </div>
+        <a th:href="@{/estadias}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Estadías</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+
+            <!-- ===================== RF-08 · Check-in ===================== -->
+            <div class="card hvm-card mb-3" th:if="${r.estado.nombre == 'Pendiente' or r.estado.nombre == 'Confirmada'}">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-box-arrow-in-right"></i> Check-in</h2>
+                    <table class="table align-middle">
+                        <thead><tr><th>Habitación</th><th>Tipo</th><th>Estado actual</th><th class="text-end">Recargo si entra ahora</th></tr></thead>
+                        <tbody>
+                        <tr th:each="h : ${r.habitaciones}">
+                            <td class="fw-bold" th:text="${h.habitacion.numero}">101</td>
+                            <td th:text="${h.habitacion.tipo.nombre}">Doble</td>
+                            <td><span class="badge hvm-estado" th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(h.habitacion.estado.nombre, ' ', '-'))}"
+                                      th:text="${h.habitacion.estado.nombre}">Disponible</span></td>
+                            <td class="text-end" th:text="${recargos[h.id].signum() > 0 ? 'L ' + recargos[h.id] : '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div th:if="${impedimento != null}" class="alert alert-warning small mb-0">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${impedimento}">motivo</span>
+                    </div>
+                    <form th:if="${impedimento == null}" th:action="@{/estadias/{id}/checkin(id=${r.id})}" method="post"
+                          onsubmit="return confirm('¿Registrar el check-in y entregar las habitaciones?');">
+                        <p class="small text-muted">La hora de entrada normal es a las 15:00. Antes de esa hora, el día de llegada, se cobra el recargo de check-in anticipado de cada tipo de habitación.</p>
+                        <button class="btn btn-success rounded-pill px-4"><i class="bi bi-key"></i> Registrar check-in</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===================== RF-09 · Consumos ===================== -->
+            <div class="card hvm-card mb-3" id="consumos" th:if="${r.estado.nombre == 'En curso' or !#lists.isEmpty(consumos)}">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-cup-hot"></i> Consumos cargados a la habitación</h2>
+
+                    <form th:if="${r.estado.nombre == 'En curso'}" th:action="@{/estadias/{id}/consumos(id=${r.id})}" th:object="${consumo}"
+                          method="post" class="row g-2 align-items-start mb-3" novalidate>
+                        <div class="col-12" th:if="${#fields.hasGlobalErrors()}">
+                            <div class="alert alert-danger small py-2 mb-0" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <select th:field="*{idResHab}" class="form-select" th:classappend="${#fields.hasErrors('idResHab')} ? 'is-invalid'">
+                                <option th:each="h : ${r.habitaciones}" th:value="${h.id}" th:text="'Hab. ' + ${h.habitacion.numero}">Hab.</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{idResHab}"></div>
+                        </div>
+                        <div class="col-md-5">
+                            <select th:field="*{idServicio}" class="form-select" th:classappend="${#fields.hasErrors('idServicio')} ? 'is-invalid'">
+                                <option value="">— Servicio —</option>
+                                <option th:each="s : ${servicios}" th:value="${s.id}"
+                                        th:text="${s.nombre} + ' · L ' + ${s.precio} + ' / ' + ${s.unidad}">Servicio</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{idServicio}"></div>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <input type="number" th:field="*{cantidad}" class="form-control" min="0.01" max="999" step="0.01"
+                                   th:classappend="${#fields.hasErrors('cantidad')} ? 'is-invalid'" title="Cantidad">
+                            <div class="invalid-feedback" th:errors="*{cantidad}"></div>
+                        </div>
+                        <div class="col-6 col-md-2 d-grid">
+                            <button class="btn hvm-btn-primary"><i class="bi bi-plus-lg"></i> Cargar</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Fecha</th><th>Hab.</th><th>Servicio</th><th>Cant.</th><th>Precio</th><th class="text-end">Subtotal</th><th>Registró</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(consumos)}"><td colspan="8" class="text-center text-muted py-3">Sin consumos.</td></tr>
+                            <tr th:each="c : ${consumos}">
+                                <td class="small" th:text="${c.fechaConsumo != null ? #temporals.format(c.fechaConsumo, 'dd/MM HH:mm') : ''}">01/01</td>
+                                <td th:text="${c.reservacionHabitacion.habitacion.numero}">101</td>
+                                <td th:text="${c.servicio.nombre}">Desayuno</td>
+                                <td th:text="${c.cantidad}">1</td>
+                                <td th:text="'L ' + ${c.precioUnitario}">L 0</td>
+                                <td class="text-end fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(c.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                                <td class="small text-muted" th:text="${c.usuario.username}">usuario</td>
+                                <td class="text-end">
+                                    <form th:if="${r.estado.nombre == 'En curso'}" th:action="@{/estadias/{id}/consumos/{c}/quitar(id=${r.id}, c=${c.id})}" method="post"
+                                          onsubmit="return confirm('¿Quitar este consumo de la cuenta?');">
+                                        <button class="btn btn-sm btn-outline-danger" title="Quitar"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facturas ya emitidas -->
+            <div class="card hvm-card mb-3" th:if="${!#lists.isEmpty(facturas)}">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-receipt"></i> Facturas de esta reservación</h2>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0" th:each="f : ${facturas}">
+                            <span>
+                                <a class="font-monospace fw-bold" th:href="@{/facturas/{id}(id=${f.id})}" th:text="${f.numero}">000</a>
+                                <span class="badge" th:classappend="${f.anulada} ? 'text-bg-danger' : 'text-bg-success'" th:text="${f.estado}">Emitida</span>
+                            </span>
+                            <span class="fw-bold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== RF-10 / RF-11 · Cuenta y check-out ===================== -->
+        <div class="col-lg-5">
+            <div class="card hvm-card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-calculator"></i>
+                        <span th:text="${r.estado.nombre == 'Finalizada' ? 'Cuenta facturada' : 'Cuenta al día de hoy'}">Cuenta</span></h2>
+                    <table class="table table-sm mb-2">
+                        <tbody>
+                        <tr th:each="l : ${cuenta.lineas}">
+                            <td class="small">
+                                <span th:text="${l.concepto}">Concepto</span>
+                                <div class="text-muted" th:if="${l.cantidad.doubleValue() != 1.0}"
+                                     th:text="${l.cantidad} + ' × L ' + ${l.precioUnitario}"></div>
+                            </td>
+                            <td class="text-end text-nowrap" th:text="'L ' + ${#numbers.formatDecimal(l.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                        </tr>
+                        </tbody>
+                        <tfoot class="small">
+                        <tr><td class="text-end">Subtotal</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cuenta.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                        <tr><td class="text-end">ISV 15 %</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cuenta.isv, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                        <tr><td class="text-end">Impuesto de turismo 4 % (sobre alojamiento)</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cuenta.impuestoTurismo, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                        <tr class="fs-5"><td class="text-end fw-bold">Total</td><td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(cuenta.total, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                        </tfoot>
+                    </table>
+
+                    <div th:if="${r.estado.nombre == 'En curso'}">
+                        <hr>
+                        <h3 class="h6 fw-bold mb-2"><i class="bi bi-box-arrow-right"></i> Check-out y cobro</h3>
+                        <div th:if="${turno == null}" class="alert alert-warning small py-2">
+                            Para cobrar abra primero su <a th:href="@{/caja}">turno de caja</a>.
+                        </div>
+                        <div th:if="${problemaCai != null}" class="alert alert-danger small py-2" th:text="${problemaCai}"></div>
+
+                        <form th:action="@{/estadias/{id}/checkout(id=${r.id})}" th:object="${cobro}" method="post" novalidate id="formCobro"
+                              onsubmit="return confirm('¿Cobrar, emitir la factura y cerrar la estadía?');">
+                            <div th:if="${#fields.hasGlobalErrors()}">
+                                <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold" for="idMetodo">Método de pago *</label>
+                                <select th:field="*{idMetodo}" class="form-select" th:classappend="${#fields.hasErrors('idMetodo')} ? 'is-invalid'">
+                                    <option value="">— Seleccione —</option>
+                                    <option th:each="m : ${metodos}" th:value="${m.id}" th:text="${m.nombre}"
+                                            th:attr="data-referencia=${m.requiereReferencia}, data-efectivo=${m.nombre == 'Efectivo'}">Efectivo</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idMetodo}"></div>
+                            </div>
+                            <div class="mb-2" id="grupoReferencia">
+                                <label class="form-label small fw-semibold" for="referencia">Referencia (voucher / transferencia)</label>
+                                <input type="text" th:field="*{referencia}" class="form-control" maxlength="40"
+                                       th:classappend="${#fields.hasErrors('referencia')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{referencia}"></div>
+                            </div>
+                            <div class="mb-2" id="grupoEfectivo">
+                                <label class="form-label small fw-semibold" for="efectivoRecibido">Efectivo recibido</label>
+                                <input type="number" th:field="*{efectivoRecibido}" class="form-control" min="0" step="0.01"
+                                       th:classappend="${#fields.hasErrors('efectivoRecibido')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{efectivoRecibido}"></div>
+                                <div class="small mt-1">Cambio: <b id="cambio">—</b></div>
+                            </div>
+                            <button class="btn hvm-btn-danger w-100 rounded-pill mt-2" th:disabled="${turno == null or problemaCai != null}">
+                                <i class="bi bi-receipt"></i> Cobrar L <span th:text="${#numbers.formatDecimal(cuenta.total, 1, 'COMMA', 2, 'POINT')}">0</span> y hacer check-out
+                            </button>
+                            <p class="small text-muted mt-2 mb-0">Se emite la factura con el siguiente número del CAI vigente, las habitaciones quedan "Sucia" para limpieza y la reservación pasa a Finalizada.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    (function () {
+        const total = /*[[${cuenta.total}]]*/ 0;
+        const metodo = document.getElementById('idMetodo');
+        if (!metodo) return;
+        const gRef = document.getElementById('grupoReferencia');
+        const gEf = document.getElementById('grupoEfectivo');
+        const recibido = document.getElementById('efectivoRecibido');
+        const cambio = document.getElementById('cambio');
+        function actualizar() {
+            const op = metodo.options[metodo.selectedIndex];
+            const esEfectivo = op && op.dataset.efectivo === 'true';
+            const pideRef = op && op.dataset.referencia === 'true';
+            gRef.style.display = pideRef ? '' : 'none';
+            gEf.style.display = esEfectivo ? '' : 'none';
+            const r = parseFloat(recibido.value);
+            cambio.textContent = isNaN(r) ? '—' : (r < total ? 'falta L ' + (total - r).toFixed(2) : 'L ' + (r - total).toFixed(2));
+        }
+        metodo.addEventListener('change', actualizar);
+        recibido.addEventListener('input', actualizar);
+        actualizar();
+    })();
+</script>
+</body>
+</html>

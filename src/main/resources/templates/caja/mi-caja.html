@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Caja')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">CAJA</div>
+            <h1 class="h4 fw-bold mb-0">Mi turno de caja</h1>
+            <p class="text-muted small mb-0">Abra su turno al iniciar la jornada y ciérrelo con el arqueo del efectivo al terminar.</p>
+        </div>
+        <a th:href="@{/caja/turnos}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-clock-history"></i> Historial de turnos</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <!-- ===================== RF-27 · Apertura ===================== -->
+    <div class="row g-3" th:if="${turno == null}">
+        <div class="col-md-6 col-xl-4">
+            <div class="card hvm-card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-2"><i class="bi bi-unlock"></i> Abrir turno</h2>
+                    <p class="small text-muted">No tiene un turno abierto. Mientras no lo abra no puede registrar cobros.</p>
+                    <form th:action="@{/caja/abrir}" th:object="${apertura}" method="post" novalidate>
+                        <div th:if="${#fields.hasGlobalErrors()}">
+                            <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+                        <label class="form-label small fw-semibold" for="montoInicial">Fondo inicial en efectivo (L) *</label>
+                        <input type="number" th:field="*{montoInicial}" class="form-control mb-1" min="0" max="100000" step="0.01"
+                               th:classappend="${#fields.hasErrors('montoInicial')} ? 'is-invalid'" placeholder="0.00">
+                        <div class="invalid-feedback" th:errors="*{montoInicial}"></div>
+                        <div class="form-text mb-3">Billetes y monedas con que empieza la caja para dar cambio.</div>
+                        <button class="btn btn-success w-100 rounded-pill"><i class="bi bi-unlock"></i> Abrir turno</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== Turno abierto ===================== -->
+    <div class="alert alert-warning" th:if="${turno != null and turno.fechaApertura.toLocalDate().isBefore(#temporals.createToday())}">
+        <i class="bi bi-exclamation-triangle"></i> Este turno se abrió otro día. Haga el arqueo y ciérrelo antes de seguir cobrando.
+    </div>
+    <div class="row g-3" th:if="${turno != null}">
+        <div class="col-lg-8">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4"><div class="hvm-kpi-caja">
+                    <div class="small text-muted">Abierto desde</div>
+                    <div class="valor" th:text="${#temporals.format(turno.fechaApertura, 'dd/MM HH:mm')}">08:00</div></div></div>
+                <div class="col-sm-4"><div class="hvm-kpi-caja">
+                    <div class="small text-muted">Fondo inicial</div>
+                    <div class="valor" th:text="'L ' + ${#numbers.formatDecimal(turno.montoInicial, 1, 'COMMA', 2, 'POINT')}">L 0</div></div></div>
+                <div class="col-sm-4"><div class="hvm-kpi-caja">
+                    <div class="small text-muted">Efectivo que debe haber</div>
+                    <div class="valor text-success" th:text="'L ' + ${#numbers.formatDecimal(esperado, 1, 'COMMA', 2, 'POINT')}">L 0</div></div></div>
+            </div>
+            <div class="card hvm-card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">Resumen por método de pago</h2>
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Método</th><th class="text-end">Cobros</th><th class="text-end">Reembolsos</th><th class="text-end">Neto</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${resumen}">
+                            <td th:text="${m.metodo}">Efectivo</td>
+                            <td class="text-end"><span th:text="'L ' + ${#numbers.formatDecimal(m.montoCobros, 1, 'COMMA', 2, 'POINT')}"></span> <span class="text-muted small" th:text="'(' + ${m.cobros} + ')'"></span></td>
+                            <td class="text-end"><span th:text="'L ' + ${#numbers.formatDecimal(m.montoReembolsos, 1, 'COMMA', 2, 'POINT')}"></span> <span class="text-muted small" th:text="'(' + ${m.reembolsos} + ')'"></span></td>
+                            <td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(m.neto, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card hvm-card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3">Movimientos del turno</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Hora</th><th>Factura</th><th>Tipo</th><th>Método</th><th>Referencia</th><th class="text-end">Monto</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="6" class="text-center text-muted py-3">Todavía no hay movimientos.</td></tr>
+                            <tr th:each="p : ${pagos}">
+                                <td th:text="${#temporals.format(p.fechaPago, 'HH:mm')}">10:00</td>
+                                <td><a class="font-monospace" th:href="@{/facturas/{id}(id=${p.factura.id})}" th:text="${p.factura.numero}">000</a></td>
+                                <td th:text="${p.tipo}">Cobro</td>
+                                <td th:text="${p.metodo.nombre}">Efectivo</td>
+                                <td th:text="${p.referencia != null ? p.referencia : '—'}">—</td>
+                                <td class="text-end fw-semibold" th:classappend="${p.tipo == 'Reembolso'} ? 'text-danger'"
+                                    th:text="${(p.tipo == 'Reembolso' ? '− ' : '') + 'L ' + #numbers.formatDecimal(p.monto, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== RF-28 · Cierre ===================== -->
+        <div class="col-lg-4">
+            <div class="card hvm-card">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-2"><i class="bi bi-lock"></i> Cerrar turno (arqueo)</h2>
+                    <p class="small text-muted">Cuente el efectivo de la caja y anótelo. Si no coincide con lo esperado debe justificar la diferencia.</p>
+                    <form th:action="@{/caja/cerrar}" th:object="${cierre}" method="post" novalidate
+                          onsubmit="return confirm('¿Cerrar el turno? Después ya no podrá registrar cobros en él.');">
+                        <div th:if="${#fields.hasGlobalErrors()}">
+                            <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+                        <label class="form-label small fw-semibold" for="efectivoContado">Efectivo contado (L) *</label>
+                        <input type="number" th:field="*{efectivoContado}" class="form-control mb-1" min="0" step="0.01"
+                               th:classappend="${#fields.hasErrors('efectivoContado')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{efectivoContado}"></div>
+                        <div class="small mb-3">Diferencia: <b id="diferencia">—</b></div>
+                        <label class="form-label small fw-semibold" for="observaciones">Justificación (obligatoria si hay diferencia)</label>
+                        <textarea th:field="*{observaciones}" class="form-control mb-1" rows="2" maxlength="255"
+                                  th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{observaciones}"></div>
+                        <button class="btn hvm-btn-danger w-100 rounded-pill mt-3"><i class="bi bi-lock"></i> Cerrar turno</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:if="${turno != null}" th:inline="javascript">
+    (function () {
+        const esperado = /*[[${esperado}]]*/ 0;
+        const contado = document.getElementById('efectivoContado');
+        const dif = document.getElementById('diferencia');
+        function actualizar() {
+            const c = parseFloat(contado.value);
+            if (isNaN(c)) { dif.textContent = '—'; dif.className = ''; return; }
+            const d = c - esperado;
+            dif.textContent = (d > 0 ? 'sobran L ' : d < 0 ? 'faltan L ' : 'L ') + Math.abs(d).toFixed(2);
+            dif.className = d === 0 ? 'text-success' : 'text-danger';
+        }
+        contado.addEventListener('input', actualizar);
+        actualizar();
+    })();
+</script>
+</body>
+</html>

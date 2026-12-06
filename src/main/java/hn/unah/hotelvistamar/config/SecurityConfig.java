@@ -45,6 +45,9 @@ public class SecurityConfig {
                 // Paso 3: catálogos y reservaciones
                 .requestMatchers("/catalogos/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/reservaciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                // Paso 4: estadías, caja y facturas. Anular una factura es solo del administrador (RF-34)
+                .requestMatchers(HttpMethod.POST, "/facturas/*/anular").hasRole("ADMINISTRADOR")
+                .requestMatchers("/estadias/**", "/caja/**", "/facturas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 // Las reglas de los demás módulos se agregan aquí a medida que se construyen
                 .anyRequest().authenticated())
             .formLogin(form -> form

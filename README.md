@@ -92,7 +92,20 @@ hotel-vista-mar/
 | 1 | Base del proyecto, conexión a MySQL, inicio de sesión por rol y panel de inicio | RF-01, RF-21 (login), RNF-01, RNF-10 | ✅ Reniery |
 | 2 | Usuarios, clientes, habitaciones y tipos de habitación con validaciones | RF-02, RF-03, RF-04, RNF-11 | ✅ Olman |
 | 3 | Catálogos (servicios, salones, temporadas, políticas de cancelación, CAI) y reservaciones: disponibilidad, registro con varias habitaciones, temporada por noche, confirmación y cancelación con política | RF-05, RF-06, RF-07, RF-22, RF-31, RF-32, RNF-12 | ✅ Reniery |
-| 4 | Check-in, consumos, check-out, factura con CAI, turnos y cierre de caja | RF-08 a RF-11, RF-27 a RF-30, RF-34 | ⏳ Olman |
+| 4 | Check-in con recargo anticipado, consumos, check-out con cobro, factura con CAI (ISV 15 % y turismo 4 %), anulación de facturas, apertura y cierre de caja con arqueo | RF-08 a RF-11, RF-27 a RF-30, RF-34, RNF-12 | ✅ Olman |
 | 5 | Salones de eventos con cancelación y reembolso, limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ⏳ Reniery |
 | 6 | Reportes del gerente, bitácora, exportación a PDF y pruebas | RF-17 a RF-21, RF-26, RF-29, RF-33 | ⏳ Olman |
 | 7 | Diseño final de todas las pantallas | — | ⏳ Los dos |
+
+### Reglas del paso 4 (estadías, facturación y caja)
+
+- **Check-in:** solo el día de llegada o después (si el huésped llega tarde) y antes de la salida; todas las habitaciones
+  deben estar *Disponible*. Antes de las 15:00 del día de llegada se cobra el recargo de check-in anticipado del tipo.
+- **Consumos:** solo con la reservación *En curso* y con servicios de habitación activos; el precio queda guardado.
+- **Check-out:** exige turno de caja abierto y CAI vigente con números disponibles. En una sola transacción se emite la
+  factura (siguiente número del CAI, bloqueado para que no se repita), se registra el pago, las habitaciones quedan
+  *Sucia* y la reservación *Finalizada*. Con tarjeta o transferencia se exige la referencia; en efectivo se calcula el cambio.
+- **Facturas:** no se eliminan (trigger en la base); el administrador las anula con un motivo que queda en la bitácora.
+- **Caja:** un turno abierto por usuario; el cierre usa el procedimiento `sp_cerrar_turno`
+  (fondo inicial + cobros en efectivo − reembolsos en efectivo) y si hay diferencia la justificación es obligatoria.
+- **No se presentó:** desde el día siguiente a la llegada se puede marcar la reservación y se liberan las habitaciones.

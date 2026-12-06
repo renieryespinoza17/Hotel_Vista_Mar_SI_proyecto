@@ -55,3 +55,20 @@ body { color: var(--hvm-texto); }
 .hvm-res-no-se-presentó, .hvm-res-no-se-presento { background: #f3e8ff; color: #6b21a8; }
 .hvm-resumen { background: #f9fafb; border-radius: 10px; padding: .8rem 1rem; }
 .hvm-hab { width: 1.2em; height: 1.2em; }
+
+/* ---------- Paso 4: factura, caja e impresión ---------- */
+.hvm-factura { position: relative; overflow: hidden; }
+.hvm-sello-anulada {
+    position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg);
+    font-size: 4rem; font-weight: 800; color: rgba(225, 29, 42, .18); border: 6px solid rgba(225, 29, 42, .18);
+    padding: .2rem 1.5rem; border-radius: 12px; pointer-events: none; letter-spacing: .3rem;
+}
+.hvm-kpi-caja { border-radius: 14px; background: #f9fafb; padding: .9rem 1rem; }
+.hvm-kpi-caja .valor { font-size: 1.4rem; font-weight: 700; }
+@media print {
+    .hvm-navbar, .hvm-footer, .no-print, .alert { display: none !important; }
+    body.hvm-bg { background: #fff !important; }
+    .card { box-shadow: none !important; border: 0 !important; }
+    main { padding: 0 !important; }
+    .col-xl-8 { width: 100% !important; }
+}

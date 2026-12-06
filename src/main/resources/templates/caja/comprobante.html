@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Comprobante de caja')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
+        <div>
+            <div class="hvm-tag">CAJA</div>
+            <h1 class="h4 fw-bold mb-0">Turno de caja #<span th:text="${t.id}">1</span></h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/caja/turnos}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Turnos</a>
+            <button type="button" class="btn hvm-btn-primary rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+        </div>
+    </div>
+    <div class="no-print" th:insert="~{fragments/layout :: alertas}"></div>
+
+    <div class="card hvm-card col-xl-8">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between flex-wrap mb-3">
+                <div>
+                    <div class="h5 fw-bold mb-0">HOTEL VISTA MAR</div>
+                    <div class="small">Comprobante de cierre de caja</div>
+                </div>
+                <span class="badge align-self-start fs-6" th:classappend="${t.abierto} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${t.estado}">Cerrado</span>
+            </div>
+            <div class="row small mb-3">
+                <div class="col-sm-6">
+                    <div><b>Recepcionista:</b> <span th:text="${t.usuario.nombreCompleto}"></span></div>
+                    <div><b>Apertura:</b> <span th:text="${#temporals.format(t.fechaApertura, 'dd/MM/yyyy HH:mm')}"></span></div>
+                    <div><b>Cierre:</b> <span th:text="${t.fechaCierre != null ? #temporals.format(t.fechaCierre, 'dd/MM/yyyy HH:mm') : 'turno abierto'}"></span></div>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <div><b>Fondo inicial:</b> L <span th:text="${t.montoInicial}"></span></div>
+                    <div><b>Efectivo esperado:</b> L <span th:text="${esperado}"></span></div>
+                    <div th:if="${!t.abierto}"><b>Efectivo contado:</b> L <span th:text="${t.efectivoContado}"></span></div>
+                    <div th:if="${!t.abierto}" class="fw-bold" th:classappend="${t.diferencia.signum() != 0} ? 'text-danger'">Diferencia: L <span th:text="${t.diferencia}"></span></div>
+                </div>
+            </div>
+            <div class="small mb-3" th:if="${t.observaciones != null}"><b>Justificación:</b> <span th:text="${t.observaciones}"></span></div>
+            <table class="table table-sm mb-3">
+                <thead class="table-light"><tr><th>Método</th><th class="text-end">Cobros</th><th class="text-end">Reembolsos</th><th class="text-end">Neto</th></tr></thead>
+                <tbody>
+                <tr th:each="m : ${resumen}">
+                    <td th:text="${m.metodo}">Efectivo</td>
+                    <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(m.montoCobros, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                    <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(m.montoReembolsos, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                    <td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(m.neto, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                </tr>
+                </tbody>
+            </table>
+            <table class="table table-sm small mb-4">
+                <thead class="table-light"><tr><th>Hora</th><th>Factura</th><th>Tipo</th><th>Método</th><th class="text-end">Monto</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(pagos)}"><td colspan="5" class="text-center text-muted">Sin movimientos.</td></tr>
+                <tr th:each="p : ${pagos}">
+                    <td th:text="${#temporals.format(p.fechaPago, 'dd/MM HH:mm')}">10:00</td>
+                    <td class="font-monospace" th:text="${p.factura.numero}">000</td>
+                    <td th:text="${p.tipo}">Cobro</td>
+                    <td th:text="${p.metodo.nombre}">Efectivo</td>
+                    <td class="text-end" th:text="'L ' + ${p.monto}">L 0</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="row text-center small pt-4">
+                <div class="col-6"><hr class="mx-4">Firma recepcionista</div>
+                <div class="col-6"><hr class="mx-4">Firma administración</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

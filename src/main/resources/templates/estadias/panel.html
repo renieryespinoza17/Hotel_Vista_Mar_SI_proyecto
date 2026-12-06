@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Estadías')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">RECEPCIÓN</div>
+            <h1 class="h4 fw-bold mb-0">Estadías del día</h1>
+            <p class="text-muted small mb-0">Llegadas, huéspedes en el hotel y salidas. Hoy es <b th:text="${#temporals.format(hoy, 'dd/MM/yyyy')}">01/01</b>.</p>
+        </div>
+        <a th:if="${turno == null}" th:href="@{/caja}" class="btn btn-warning rounded-pill px-3">
+            <i class="bi bi-exclamation-triangle"></i> Sin turno de caja: ábralo para poder cobrar
+        </a>
+        <span th:if="${turno != null}" class="badge text-bg-success rounded-pill px-3 py-2">
+            <i class="bi bi-cash-coin"></i> Caja abierta desde <span th:text="${#temporals.format(turno.fechaApertura, 'HH:mm')}"></span>
+        </span>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3">
+        <!-- Llegadas -->
+        <div class="col-xl-6">
+            <div class="card hvm-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-box-arrow-in-right text-success"></i> Llegadas pendientes de check-in
+                        <span class="badge text-bg-light" th:text="${#lists.size(llegadas)}">0</span></h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Código</th><th>Cliente</th><th>Entrada</th><th>Habitaciones</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(llegadas)}"><td colspan="5" class="text-center text-muted py-4">No hay llegadas pendientes.</td></tr>
+                            <tr th:each="r : ${llegadas}">
+                                <td class="fw-bold font-monospace" th:text="${r.codigo}">RV</td>
+                                <td th:text="${r.cliente.nombreCompleto}">Cliente</td>
+                                <td>
+                                    <span th:text="${#temporals.format(r.fechaEntrada, 'dd/MM')}">01/01</span>
+                                    <span th:if="${r.fechaEntrada.isBefore(hoy)}" class="badge text-bg-warning">Atrasada</span>
+                                </td>
+                                <td>
+                                    <span th:each="h : ${r.habitaciones}" class="badge me-1 hvm-estado"
+                                          th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(h.habitacion.estado.nombre, ' ', '-'))}"
+                                          th:title="${h.habitacion.estado.nombre}" th:text="${h.habitacion.numero}">101</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/estadias/{id}(id=${r.id})}" class="btn btn-sm btn-success rounded-pill">Check-in</a>
+                                    <form th:if="${r.fechaEntrada.isBefore(hoy)}" th:action="@{/estadias/{id}/no-se-presento(id=${r.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('¿Marcar que el huésped no se presentó? Las habitaciones quedan libres.');">
+                                        <button class="btn btn-sm btn-outline-secondary rounded-pill" title="No se presentó">No llegó</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">El color de cada habitación indica su estado: debe estar <b>Disponible</b> (verde) para entregarla.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- En el hotel -->
+        <div class="col-xl-6">
+            <div class="card hvm-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-house-heart text-primary"></i> Huéspedes en el hotel
+                        <span class="badge text-bg-light" th:text="${#lists.size(enCasa)}">0</span></h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Código</th><th>Cliente</th><th>Salida</th><th>Habitaciones</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(enCasa)}"><td colspan="5" class="text-center text-muted py-4">No hay huéspedes en este momento.</td></tr>
+                            <tr th:each="r : ${enCasa}">
+                                <td class="fw-bold font-monospace" th:text="${r.codigo}">RV</td>
+                                <td th:text="${r.cliente.nombreCompleto}">Cliente</td>
+                                <td>
+                                    <span th:text="${#temporals.format(r.fechaSalida, 'dd/MM')}">02/01</span>
+                                    <span th:if="${r.fechaSalida.isEqual(hoy)}" class="badge text-bg-info">Sale hoy</span>
+                                    <span th:if="${r.fechaSalida.isBefore(hoy)}" class="badge text-bg-danger">Salida vencida</span>
+                                </td>
+                                <td><span th:each="h, st : ${r.habitaciones}" th:text="${h.habitacion.numero} + (${st.last} ? '' : ', ')">101</span></td>
+                                <td class="text-end"><a th:href="@{/estadias/{id}(id=${r.id})}" class="btn btn-sm btn-dark rounded-pill">Cuenta</a></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nunca llegaron -->
+        <div class="col-12" th:if="${!#lists.isEmpty(sinLlegar)}">
+            <div class="card hvm-card border-warning">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-2"><i class="bi bi-person-x text-warning"></i> Reservaciones que nunca llegaron</h2>
+                    <p class="small text-muted">Ya pasó su fecha de salida sin check-in. Márquelas como "No se presentó" para cerrar el registro.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <form th:each="r : ${sinLlegar}" th:action="@{/estadias/{id}/no-se-presento(id=${r.id})}" method="post">
+                            <button class="btn btn-sm btn-outline-warning rounded-pill">
+                                <span class="font-monospace" th:text="${r.codigo}">RV</span> ·
+                                <span th:text="${r.cliente.nombreCompleto}">Cliente</span> · marcar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

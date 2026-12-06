@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Turnos de caja')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">CAJA</div>
+            <h1 class="h4 fw-bold mb-0" th:text="${todos ? 'Turnos de caja de todo el personal' : 'Mis turnos de caja'}">Turnos</h1>
+        </div>
+        <a th:href="@{/caja}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Mi caja</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>#</th><th>Usuario</th><th>Apertura</th><th>Cierre</th><th class="text-end">Fondo</th><th class="text-end">Esperado</th><th class="text-end">Contado</th><th class="text-end">Diferencia</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(turnos)}"><td colspan="10" class="text-center text-muted py-4">No hay turnos registrados.</td></tr>
+                    <tr th:each="t : ${turnos}">
+                        <td th:text="${t.id}">1</td>
+                        <td th:text="${t.usuario.nombreCompleto}">Usuario</td>
+                        <td th:text="${#temporals.format(t.fechaApertura, 'dd/MM/yyyy HH:mm')}">01/01</td>
+                        <td th:text="${t.fechaCierre != null ? #temporals.format(t.fechaCierre, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+                        <td class="text-end" th:text="'L ' + ${t.montoInicial}">L 0</td>
+                        <td class="text-end" th:text="${t.efectivoEsperado != null ? 'L ' + t.efectivoEsperado : '—'}">—</td>
+                        <td class="text-end" th:text="${t.efectivoContado != null ? 'L ' + t.efectivoContado : '—'}">—</td>
+                        <td class="text-end fw-bold" th:classappend="${t.diferencia != null and t.diferencia.signum() != 0} ? 'text-danger'"
+                            th:text="${t.diferencia != null ? 'L ' + t.diferencia : '—'}">—</td>
+                        <td><span class="badge" th:classappend="${t.abierto} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${t.estado}">Abierto</span></td>
+                        <td class="text-end"><a th:href="@{/caja/turnos/{id}(id=${t.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
