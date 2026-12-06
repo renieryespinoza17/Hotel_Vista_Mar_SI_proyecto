@@ -20,13 +20,13 @@
                     <div>
                         <div class="fw-bold" th:text="${r.value}">Reporte</div>
                         <div class="small text-muted" th:switch="${r.key}">
-                            <span th:case="'ocupacion'">RF-17 · Noches ocupadas y % de ocupación por mes y por tipo de habitación.</span>
-                            <span th:case="'ingresos'">RF-18 · Facturado por tipo de habitación, servicios y eventos.</span>
-                            <span th:case="'eventos'">RF-19 · Eventos con ingresos, cancelaciones y montos retenidos.</span>
-                            <span th:case="'servicios'">RF-20 · Ranking de servicios adicionales por ingreso.</span>
-                            <span th:case="'mantenimiento'">RF-26 · Tareas, tiempo de atención, costos y habitaciones fuera de servicio.</span>
-                            <span th:case="'caja'">RF-29 · Turnos, ingresos por método de pago y diferencias.</span>
-                            <span th:case="*">RF-33 · Reservaciones por canal de origen.</span>
+                            <span th:case="'ocupacion'">Noches ocupadas y % de ocupación por mes y por tipo de habitación.</span>
+                            <span th:case="'ingresos'">Facturado por tipo de habitación, servicios y eventos.</span>
+                            <span th:case="'eventos'">Eventos con ingresos, cancelaciones y montos retenidos.</span>
+                            <span th:case="'servicios'">Ranking de servicios adicionales por ingreso.</span>
+                            <span th:case="'mantenimiento'">Tareas, tiempo de atención, costos y habitaciones fuera de servicio.</span>
+                            <span th:case="'caja'">Turnos, ingresos por método de pago y diferencias.</span>
+                            <span th:case="*">Reservaciones por canal de origen.</span>
                         </div>
                     </div>
                 </div>
@@ -38,7 +38,7 @@
                     <span class="hvm-icono-reporte"><i class="bi bi-journal-text"></i></span>
                     <div>
                         <div class="fw-bold">Bitácora de auditoría</div>
-                        <div class="small text-muted">RF-21 · Inicios de sesión y acciones críticas con usuario, fecha y hora.</div>
+                        <div class="small text-muted">Inicios de sesión y acciones críticas con usuario, fecha y hora.</div>
                     </div>
                 </div>
             </a>

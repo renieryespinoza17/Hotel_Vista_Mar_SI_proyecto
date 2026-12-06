@@ -17,7 +17,7 @@
 
 <!--
     Barra de navegación (mockups 2 a 8): ícono arriba y texto abajo, agrupada por área de trabajo.
-    Cada opción se muestra solo a los roles que pueden entrar (RNF-02).
+    Cada opción se muestra solo a los roles que pueden entrar.
 -->
 <nav th:fragment="navbar" class="navbar navbar-expand-xl navbar-dark hvm-navbar sticky-top">
     <div class="container-fluid px-3 px-xl-4">
@@ -119,7 +119,6 @@
             <div class="d-flex align-items-center gap-3 text-white hvm-usuario" sec:authorize="isAuthenticated()">
                 <div class="text-end lh-sm">
                     <div class="fw-semibold small">
-                        <i class="bi bi-person-circle text-danger"></i>
                         <span th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">Usuario</span>
                     </div>
                     <span class="badge hvm-badge-rol" th:if="${usuarioActual != null}" th:text="${usuarioActual.rol.nombre}">Rol</span>
@@ -148,8 +147,8 @@
 
 <footer th:fragment="footer" class="hvm-footer small py-3">
     <div class="container-fluid px-4 d-flex flex-wrap justify-content-between gap-2">
-        <span><i class="bi bi-buildings text-danger"></i> <b>Hotel Vista Mar</b> · Sistema de Gestión de Reservaciones</span>
-        <span>UNAH Campus Choluteca · ISC-341 Sistemas de Información · Equipo 4</span>
+        <span><b>Hotel Vista Mar</b> · Sistema de Gestión de Reservaciones</span>
+        <span>Choluteca, Honduras</span>
     </div>
 </footer>
 

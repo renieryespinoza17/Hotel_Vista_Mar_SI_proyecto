@@ -51,7 +51,9 @@ public class BitacoraController {
         }
         model.addAttribute("registros", bitacora.buscar(usuario, accion, texto, d, h, criticas, pagina));
         model.addAttribute("usuarios", usuarios.findAllByOrderByNombreCompletoAsc());
-        model.addAttribute("acciones", bitacora.acciones());
+        java.util.Map<String, String> acciones = new java.util.LinkedHashMap<>();
+        for (String codigo : bitacora.acciones()) acciones.put(codigo, RegistroBitacora.textoAccion(codigo));
+        model.addAttribute("acciones", acciones);
         model.addAttribute("fUsuario", usuario);
         model.addAttribute("fAccion", accion);
         model.addAttribute("texto", texto);
@@ -77,7 +79,7 @@ public class BitacoraController {
         DateTimeFormatter f = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Tabla t = new Tabla("Registros", "Fecha y hora", "Usuario", "Acción", "Tabla", "#Registro", "Detalle");
         for (RegistroBitacora b : lista) {
-            t.fila(b.getFechaHora().format(f), b.getUsuario(), b.getAccion(), b.getTabla() == null ? "" : b.getTabla(),
+            t.fila(b.getFechaHora().format(f), b.getUsuario(), b.getAccionTexto(), b.getTablaTexto(),
                     b.getIdRegistro() == null ? "" : String.valueOf(b.getIdRegistro()), b.getDetalle() == null ? "" : b.getDetalle());
         }
         r.indicador("Registros", String.valueOf(lista.size()));

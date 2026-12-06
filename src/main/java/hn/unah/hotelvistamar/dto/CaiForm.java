@@ -5,18 +5,22 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
-/** RF-30 · Autorización de impresión (CAI) del SAR. */
+/**
+ * Autorización de impresión (CAI) del SAR. Los datos se transcriben tal como vienen en el documento oficial;
+ * el hotel no elige el rango.
+ */
 public class CaiForm {
 
     private Integer id;
 
     @NotBlank(message = "El número de CAI es obligatorio.")
-    @Pattern(regexp = "^[A-Fa-f0-9]{6}-[A-Fa-f0-9]{6}-[A-Fa-f0-9]{6}-[A-Fa-f0-9]{6}-[A-Fa-f0-9]{6}-[A-Fa-f0-9]{2}$",
-             message = "El CAI tiene el formato XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XX (números y letras A-F).")
+    @Pattern(regexp = "^[A-Za-z0-9]{6}-[A-Za-z0-9]{6}-[A-Za-z0-9]{6}-[A-Za-z0-9]{6}-[A-Za-z0-9]{6}-[A-Za-z0-9]{2}$",
+             message = "El código CAI tiene 32 caracteres en el formato XXXXXX-XXXXXX-XXXXXX-XXXXXX-XXXXXX-XX.")
     private String numeroCai;
 
     @NotBlank(message = "El prefijo es obligatorio.")
-    @Pattern(regexp = "^\\d{3}-\\d{3}-\\d{2}-$", message = "El prefijo tiene el formato 000-001-01- (establecimiento, punto de emisión y tipo).")
+    @Pattern(regexp = "^\\d{3}-\\d{3}-\\d{2}-?$",
+             message = "El prefijo tiene 8 dígitos con el formato 000-001-01 (establecimiento, punto de emisión y tipo de documento).")
     private String prefijo;
 
     @NotNull(message = "El número inicial es obligatorio.")

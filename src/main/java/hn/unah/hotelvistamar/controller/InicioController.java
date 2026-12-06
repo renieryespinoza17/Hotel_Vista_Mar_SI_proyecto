@@ -59,7 +59,7 @@ public class InicioController {
         model.addAttribute("tareasPendientes", contar("""
                 SELECT COUNT(*) FROM tarea_habitacion t JOIN estado_tarea e ON e.id_estado_tarea = t.id_estado_tarea
                  WHERE e.nombre IN ('Pendiente', 'En proceso')"""));
-        // Paso 7 · panel como el mockup 2: habitaciones reservadas para hoy y ocupación del día
+        // Panel como el mockup 2: habitaciones reservadas para hoy y ocupación del día
         int total = estados.values().stream().mapToInt(Integer::intValue).sum();
         int ocupadas = estados.getOrDefault("Ocupada", 0);
         model.addAttribute("reservadasHoy", contar("""

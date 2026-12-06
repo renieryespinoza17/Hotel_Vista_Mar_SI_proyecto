@@ -1,7 +1,7 @@
 -- =====================================================================
--- Paso 7 · Nombres de prueba hondureños (para una base que ya está cargada)
+-- Nombres de prueba hondureños (para una base que ya está cargada)
 -- Ejecutar UNA vez en DBeaver o con:
---   Get-Content database\actualizar_nombres_paso7.sql -Encoding UTF8 | docker exec -i <contenedor> mysql -uroot -p<clave> hotel_vista_mar
+--   Get-Content database\actualizar_nombres.sql -Encoding UTF8 | docker exec -i <contenedor> mysql -uroot -p<clave> hotel_vista_mar
 -- Si prefiere empezar de cero, vuelva a cargar hotel_vista_mar.sql (ya trae estos nombres).
 -- =====================================================================
 SET NAMES utf8mb4;

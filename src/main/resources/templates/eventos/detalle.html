@@ -103,7 +103,7 @@
         </div>
 
         <div class="col-lg-5">
-            <!-- RF-14 / RF-15 · Anticipo, o saldo el día del evento -->
+            <!-- Anticipo, o saldo el día del evento -->
             <div class="card hvm-card mb-3"
                  th:if="${r.estado.nombre == 'Pendiente' or (r.estado.nombre == 'Confirmada' and !hoy.isBefore(r.fechaEvento) and saldo.signum() > 0)}"
                  th:with="esAnticipo=${r.estado.nombre == 'Pendiente'}">
@@ -172,7 +172,7 @@
                 </div>
             </div>
 
-            <!-- RF-16 · Cancelar -->
+            <!-- Cancelar -->
             <div class="card hvm-card" th:if="${r.esCancelable()}">
                 <div class="card-body">
                     <h2 class="h6 fw-bold mb-2"><i class="bi bi-x-circle"></i> Cancelar evento</h2>

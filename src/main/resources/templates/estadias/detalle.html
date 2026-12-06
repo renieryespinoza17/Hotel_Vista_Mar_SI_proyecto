@@ -26,7 +26,7 @@
     <div class="row g-3">
         <div class="col-lg-7">
 
-            <!-- ===================== RF-08 · Check-in ===================== -->
+            <!-- ===================== Check-in ===================== -->
             <div class="card hvm-card mb-3" th:if="${r.estado.nombre == 'Pendiente' or r.estado.nombre == 'Confirmada'}">
                 <div class="card-body">
                     <h2 class="h6 fw-bold mb-3"><i class="bi bi-box-arrow-in-right"></i> Check-in</h2>
@@ -53,7 +53,7 @@
                 </div>
             </div>
 
-            <!-- ===================== RF-09 · Consumos ===================== -->
+            <!-- ===================== Consumos ===================== -->
             <div class="card hvm-card mb-3" id="consumos" th:if="${r.estado.nombre == 'En curso' or !#lists.isEmpty(consumos)}">
                 <div class="card-body">
                     <h2 class="h6 fw-bold mb-3"><i class="bi bi-cup-hot"></i> Consumos cargados a la habitación</h2>
@@ -133,7 +133,7 @@
             </div>
         </div>
 
-        <!-- ===================== RF-10 / RF-11 · Cuenta y check-out ===================== -->
+        <!-- ===================== Cuenta y check-out ===================== -->
         <div class="col-lg-5">
             <div class="card hvm-card">
                 <div class="card-body">

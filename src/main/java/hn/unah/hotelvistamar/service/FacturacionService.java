@@ -78,30 +78,34 @@ public class FacturacionService {
         return metodos.findById(id).orElseThrow(() -> new ReglaNegocioException("idMetodo", "Seleccione un método de pago válido."));
     }
 
-    // =================================================================== RF-30 · CAI
+    // =================================================================== CAI
+
+    /**
+     * Elige el CAI con el que se factura: el activo que esté vigente (sin vencer y con números disponibles);
+     * si hubiera varios puntos de emisión activos, el que vence primero. Si ninguno sirve, explica por qué.
+     */
+    static Cai elegirCai(List<Cai> activos) {
+        if (activos.isEmpty())
+            throw new ReglaNegocioException("No hay un CAI en uso. El administrador debe registrarlo en Administración → CAI.");
+        return activos.stream().filter(Cai::isVigente)
+                .min(java.util.Comparator.comparing(Cai::getFechaLimite).thenComparing(Cai::getId))
+                .orElseThrow(() -> {
+                    Cai c = activos.get(0);
+                    if (c.getFechaLimite().isBefore(LocalDate.now()))
+                        return new ReglaNegocioException("El CAI venció el " + c.getFechaLimite().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                + ". No se pueden emitir facturas hasta registrar uno nuevo.");
+                    return new ReglaNegocioException("Se agotó el rango de facturas del CAI. Registre uno nuevo.");
+                });
+    }
 
     /** Revisa sin bloquear si se puede facturar, para avisar antes de empezar un cobro. */
     public void validarCaiDisponible() {
-        List<Cai> activos = cais.findByActivoTrue();
-        if (activos.isEmpty())
-            throw new ReglaNegocioException("No hay un CAI en uso. El administrador debe registrarlo en Administración → CAI.");
-        Cai c = activos.get(0);
-        if (c.getFechaLimite().isBefore(LocalDate.now()))
-            throw new ReglaNegocioException("El CAI venció el " + c.getFechaLimite() + ". No se pueden emitir facturas.");
-        if (c.disponibles() <= 0)
-            throw new ReglaNegocioException("Se agotó el rango de facturas del CAI. Registre uno nuevo.");
+        elegirCai(cais.findByActivoTrue());
     }
 
     /** Toma el siguiente número del CAI dentro de la transacción del cobro (con bloqueo de fila). */
     private Cai siguienteNumero(Factura f) {
-        List<Cai> activos = cais.activoParaFacturar();
-        if (activos.isEmpty())
-            throw new ReglaNegocioException("No hay un CAI en uso. El administrador debe registrarlo en Administración → CAI.");
-        Cai c = activos.get(0);
-        if (c.getFechaLimite().isBefore(LocalDate.now()))
-            throw new ReglaNegocioException("El CAI venció el " + c.getFechaLimite() + ". No se pueden emitir facturas.");
-        if (c.disponibles() <= 0)
-            throw new ReglaNegocioException("Se agotó el rango de facturas del CAI. Registre uno nuevo.");
+        Cai c = elegirCai(cais.activoParaFacturar());
         int siguiente = c.getCorrelativoActual() + 1;
         c.setCorrelativoActual(siguiente);
         cais.save(c);
@@ -110,7 +114,7 @@ public class FacturacionService {
         return c;
     }
 
-    // =================================================================== RF-11 · emitir
+    // =================================================================== emitir
 
     /**
      * Emite una factura con sus líneas. Debe llamarse dentro de la transacción del proceso que cobra
@@ -175,7 +179,7 @@ public class FacturacionService {
 
     public List<Factura> deEvento(Integer idEvento) { return facturas.deEvento(idEvento); }
 
-    // =================================================================== RF-34 · anular
+    // =================================================================== anular
 
     @Transactional
     public Factura anular(Integer id, String motivo) {

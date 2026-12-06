@@ -138,7 +138,7 @@ public class CatalogoController {
     @GetMapping("/cai")
     public String cai(@RequestParam(required = false) Integer editar, Model model) {
         model.addAttribute("form", servicio.formCai(editar));
-        model.addAttribute("cais", servicio.cais());
+        datosCai(model);
         return "catalogos/cai";
     }
 
@@ -146,13 +146,27 @@ public class CatalogoController {
     public String guardarCai(@Valid @ModelAttribute("form") CaiForm form, BindingResult br,
                              Model model, RedirectAttributes ra) {
         return procesar(br, ra, () -> "CAI " + servicio.guardarCai(form).getNumeroCai() + " guardado.",
-                "/catalogos/cai", () -> model.addAttribute("cais", servicio.cais()), "catalogos/cai");
+                "/catalogos/cai", () -> datosCai(model), "catalogos/cai");
     }
 
-    @PostMapping("/cai/{id}/activo")
-    public String activoCai(@PathVariable Integer id, RedirectAttributes ra) {
-        var c = servicio.cambiarActivoCai(id);
-        ra.addFlashAttribute("exito", "El CAI quedó " + (Boolean.TRUE.equals(c.getActivo()) ? "en uso. Los demás se desactivaron." : "inactivo."));
+    private void datosCai(Model model) {
+        model.addAttribute("cais", servicio.cais());
+        model.addAttribute("hoy", java.time.LocalDate.now());
+        model.addAttribute("manana", java.time.LocalDate.now().plusDays(1));
+    }
+
+    @PostMapping("/cai/{id}/desactivar")
+    public String desactivarCai(@PathVariable Integer id, RedirectAttributes ra) {
+        var c = servicio.desactivarCai(id);
+        ra.addFlashAttribute("exito", "El CAI " + c.getNumeroCai() + " quedó inactivo.");
+        return "redirect:/catalogos/cai";
+    }
+
+    @PostMapping("/cai/{id}/activar")
+    public String activarCai(@PathVariable Integer id, @RequestParam(required = false) String justificacion, RedirectAttributes ra) {
+        var c = servicio.activarCai(id, justificacion);
+        ra.addFlashAttribute("exito", "El CAI " + c.getNumeroCai() + " quedó en uso para el punto de emisión " + c.getPuntoEmision()
+                + ". Si había otro activo en ese punto, se desactivó.");
         return "redirect:/catalogos/cai";
     }
 }

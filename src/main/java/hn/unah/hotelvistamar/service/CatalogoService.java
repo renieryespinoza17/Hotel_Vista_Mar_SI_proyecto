@@ -277,11 +277,14 @@ public class CatalogoService {
 
     public CaiForm formCai(Integer id) {
         CaiForm f = new CaiForm();
-        if (id == null) { f.setPrefijo("000-001-01-"); f.setCorrelativoInicial(1); return f; }
+        if (id == null) { f.setPrefijo("000-001-01"); f.setCorrelativoInicial(1); return f; }
         Cai c = cai(id);
+        if (!c.isEditable())
+            throw new ReglaNegocioException("El CAI " + c.getNumeroCai() + " ya tiene " + c.getUsados()
+                    + " factura(s) emitida(s) y no se puede modificar.");
         f.setId(c.getId());
         f.setNumeroCai(c.getNumeroCai());
-        f.setPrefijo(c.getPrefijo());
+        f.setPrefijo(c.getPuntoEmision());
         f.setCorrelativoInicial(c.getCorrelativoInicial());
         f.setCorrelativoFinal(c.getCorrelativoFinal());
         f.setFechaLimite(c.getFechaLimite());
@@ -289,67 +292,112 @@ public class CatalogoService {
         return f;
     }
 
+    /** "3a7f219c04b2…" o "3A7F21-9C04B2-…" → "3A7F21-9C04B2-E1D58A-6F3B90-7C2E41-5D". */
+    static String formatearCodigoCai(String texto) {
+        String limpio = texto == null ? "" : texto.toUpperCase().replaceAll("[^A-Z0-9]", "");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < limpio.length(); i++) {
+            if (i > 0 && i % 6 == 0) sb.append('-');
+            sb.append(limpio.charAt(i));
+        }
+        return sb.toString();
+    }
+
+    /** "000-001-01" → "000-001-01-" (así se antepone al número de 8 dígitos de cada factura). */
+    static String normalizarPrefijo(String prefijo) {
+        String p = prefijo.trim();
+        return p.endsWith("-") ? p : p + "-";
+    }
+
     /**
-     * Reglas del CAI: número único, rango válido, fecha límite futura y un solo CAI activo a la vez.
-     * Si ya se emitieron facturas con él, el prefijo y el número inicial no se pueden cambiar.
+     * Registro o corrección de un CAI (los datos se copian del documento del SAR):
+     *  - código de 32 caracteres, único;
+     *  - "hasta" estrictamente mayor que "desde";
+     *  - fecha límite de emisión posterior a hoy;
+     *  - solo se corrige si todavía no tiene facturas emitidas (un CAI con historial es inmutable);
+     *  - si se marca para facturar, se desactiva el que estaba en uso para el mismo punto de emisión.
      */
     @Transactional
     public Cai guardarCai(CaiForm f) {
         boolean nuevo = f.getId() == null;
-        String numero = f.getNumeroCai().trim().toUpperCase();
+        String numero = formatearCodigoCai(f.getNumeroCai());
+        if (numero.replace("-", "").length() != 32)
+            throw new ReglaNegocioException("numeroCai", "El código CAI debe tener 32 caracteres (letras y números).");
         cais.findByNumeroCai(numero).ifPresent(otro -> {
             if (nuevo || !otro.getId().equals(f.getId()))
-                throw new ReglaNegocioException("numeroCai", "Ese CAI ya está registrado.");
+                throw new ReglaNegocioException("numeroCai", "Ese código CAI ya está registrado.");
         });
-        if (f.getCorrelativoFinal() < f.getCorrelativoInicial())
-            throw new ReglaNegocioException("correlativoFinal", "El número final no puede ser menor que el inicial.");
-        if (nuevo && !f.getFechaLimite().isAfter(LocalDate.now()))
-            throw new ReglaNegocioException("fechaLimite", "La fecha límite de emisión debe ser posterior a hoy.");
+        if (f.getCorrelativoFinal() <= f.getCorrelativoInicial())
+            throw new ReglaNegocioException("correlativoFinal", "\"Hasta el número\" debe ser mayor que \"Desde el número\".");
+        if (!f.getFechaLimite().isAfter(LocalDate.now()))
+            throw new ReglaNegocioException("fechaLimite", "La fecha límite de emisión debe ser una fecha futura.");
 
         Cai c = nuevo ? new Cai() : cai(f.getId());
-        if (!nuevo) {
-            boolean usado = c.getCorrelativoActual() >= c.getCorrelativoInicial();
-            if (usado && (!c.getPrefijo().equals(f.getPrefijo()) || !c.getCorrelativoInicial().equals(f.getCorrelativoInicial())))
-                throw new ReglaNegocioException("prefijo", "Este CAI ya tiene facturas emitidas: no se puede cambiar el prefijo ni el número inicial.");
-            if (f.getCorrelativoFinal() < c.getCorrelativoActual())
-                throw new ReglaNegocioException("correlativoFinal", "El número final no puede ser menor que la última factura emitida ("
-                        + c.getCorrelativoActual() + ").");
-        }
+        if (!nuevo && !c.isEditable())
+            throw new ReglaNegocioException("Este CAI ya tiene " + c.getUsados()
+                    + " factura(s) emitida(s): no se puede modificar. Solo se puede desactivar.");
+
         c.setNumeroCai(numero);
-        c.setPrefijo(f.getPrefijo());
+        c.setPrefijo(normalizarPrefijo(f.getPrefijo()));
         c.setCorrelativoInicial(f.getCorrelativoInicial());
         c.setCorrelativoFinal(f.getCorrelativoFinal());
-        if (nuevo) c.setCorrelativoActual(f.getCorrelativoInicial() - 1);   // todavía no hay facturas
+        c.setCorrelativoActual(f.getCorrelativoInicial() - 1);   // sin facturas emitidas
         c.setFechaLimite(f.getFechaLimite());
         c.setActivo(f.isActivo());
         c = cais.save(c);
-        if (f.isActivo()) desactivarOtrosCai(c.getId());
-        registrar(nuevo ? "CREAR" : "MODIFICAR", "cai", c.getId(), "CAI " + c.getNumeroCai() + " · rango " + c.rango());
+        int desactivados = f.isActivo() ? desactivarOtrosDelPunto(c) : 0;
+        registrar(nuevo ? "CREAR" : "MODIFICAR", "cai", c.getId(), "CAI " + c.getNumeroCai() + " · rango " + c.rango()
+                + (desactivados > 0 ? " · se desactivó el CAI anterior del punto " + c.getPuntoEmision() : ""));
         return c;
     }
 
+    /** Deja de usar un CAI. Si ya tiene facturas, volver a usarlo exigirá una justificación. */
     @Transactional
-    public Cai cambiarActivoCai(Integer id) {
+    public Cai desactivarCai(Integer id) {
         Cai c = cai(id);
-        boolean activar = !Boolean.TRUE.equals(c.getActivo());
-        if (activar && c.getFechaLimite().isBefore(LocalDate.now()))
-            throw new ReglaNegocioException("No se puede activar un CAI vencido (" + c.getFechaLimite() + ").");
-        if (activar && c.disponibles() <= 0)
-            throw new ReglaNegocioException("No se puede activar un CAI sin números disponibles.");
-        c.setActivo(activar);
+        if (!Boolean.TRUE.equals(c.getActivo())) throw new ReglaNegocioException("El CAI ya está inactivo.");
+        c.setActivo(false);
         cais.save(c);
-        if (activar) desactivarOtrosCai(id);
-        registrar(activar ? "ACTIVAR" : "DESACTIVAR", "cai", id, "CAI " + c.getNumeroCai());
+        boolean anticipado = c.disponibles() > 0 && !c.getFechaLimite().isBefore(LocalDate.now());
+        registrar("DESACTIVAR", "cai", id, "CAI " + c.getNumeroCai() + " · emitidas " + c.getUsados() + " de " + c.getAutorizados()
+                + (anticipado ? " · desactivado antes de agotar el rango o la fecha límite" : ""));
         return c;
     }
 
-    /** Solo puede haber un CAI en uso: al activar uno, los demás se desactivan. */
-    private void desactivarOtrosCai(Integer idActivo) {
-        for (Cai otro : cais.findByActivoTrue()) {
-            if (!otro.getId().equals(idActivo)) {
+    /**
+     * Vuelve a usar un CAI. Si ya tenía facturas emitidas (fue desactivado a medio uso) se exige una justificación,
+     * que queda en la bitácora. Al activarlo se desactiva el que estaba en uso para el mismo punto de emisión.
+     */
+    @Transactional
+    public Cai activarCai(Integer id, String justificacion) {
+        Cai c = cai(id);
+        if (Boolean.TRUE.equals(c.getActivo())) throw new ReglaNegocioException("El CAI ya está en uso.");
+        if (c.getFechaLimite().isBefore(LocalDate.now()))
+            throw new ReglaNegocioException("No se puede usar un CAI vencido (fecha límite " + c.getFechaLimite() + ").");
+        if (c.disponibles() <= 0)
+            throw new ReglaNegocioException("No se puede usar un CAI sin números disponibles.");
+        String j = Textos.limpiar(justificacion);
+        if (c.getUsados() > 0 && (j == null || j.length() < 10))
+            throw new ReglaNegocioException("Este CAI ya tiene facturas emitidas y fue desactivado: escriba la justificación "
+                    + "para volver a usarlo (mínimo 10 caracteres).");
+        c.setActivo(true);
+        cais.save(c);
+        desactivarOtrosDelPunto(c);
+        registrar("ACTIVAR", "cai", id, "CAI " + c.getNumeroCai() + (j != null ? " · justificación: " + j : ""));
+        return c;
+    }
+
+    /** Un solo CAI en uso por punto de emisión: al activar uno se desactiva el anterior del mismo prefijo. */
+    private int desactivarOtrosDelPunto(Cai activo) {
+        int n = 0;
+        for (Cai otro : cais.findByPrefijoAndActivoTrue(activo.getPrefijo())) {
+            if (!otro.getId().equals(activo.getId())) {
                 otro.setActivo(false);
                 cais.save(otro);
+                registrar("DESACTIVAR", "cai", otro.getId(), "CAI " + otro.getNumeroCai() + " · reemplazado por " + activo.getNumeroCai());
+                n++;
             }
         }
+        return n;
     }
 }

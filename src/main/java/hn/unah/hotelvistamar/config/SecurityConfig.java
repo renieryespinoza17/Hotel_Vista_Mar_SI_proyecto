@@ -41,22 +41,22 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/vendor/**", "/img/**", "/fonts/**", "/js/**", "/favicon.ico", "/favicon.svg", "/error/**", "/error").permitAll()
-                // Paso 2: usuarios, clientes y habitaciones
+                // Usuarios, clientes y habitaciones
                 .requestMatchers("/usuarios/**", "/tipos-habitacion/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.GET, "/habitaciones").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers("/habitaciones/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/clientes/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
-                // Paso 3: catálogos y reservaciones
+                // Catálogos y reservaciones
                 .requestMatchers("/catalogos/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/reservaciones/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
-                // Paso 4: estadías, caja y facturas. Anular una factura es solo del administrador (RF-34)
+                // Estadías, caja y facturas. Anular una factura es solo del administrador
                 .requestMatchers(HttpMethod.POST, "/facturas/*/anular").hasRole("ADMINISTRADOR")
                 .requestMatchers("/estadias/**", "/caja/**", "/facturas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
-                // Paso 5: eventos y tareas. Asignar o cancelar tareas es de recepción y administración
+                // Eventos y tareas. Asignar o cancelar tareas es de recepción y administración
                 .requestMatchers("/eventos/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers(HttpMethod.POST, "/tareas/*/asignar", "/tareas/*/cancelar").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers("/tareas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "MANTENIMIENTO")
-                // Paso 6: reportes del gerente y bitácora (RNF-02: el recepcionista no ve reportes de ingresos)
+                // Reportes del gerente y bitácora (el recepcionista no ve reportes de ingresos)
                 .requestMatchers("/reportes/**", "/bitacora/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated())
             .formLogin(form -> form

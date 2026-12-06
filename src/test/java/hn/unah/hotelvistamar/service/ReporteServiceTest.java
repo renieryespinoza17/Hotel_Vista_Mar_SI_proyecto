@@ -8,12 +8,11 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 /** Formato y validaciones de los reportes del gerente. */
 class ReporteServiceTest {
 
-    private final ReporteService servicio = new ReporteService(mock(JdbcTemplate.class));
+    private final ReporteService servicio = new ReporteService(new JdbcTemplate());
 
     @Test
     void formateaLempirasYPorcentajes() {

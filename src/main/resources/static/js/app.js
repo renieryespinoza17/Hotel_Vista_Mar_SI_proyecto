@@ -28,7 +28,7 @@
         if (img.complete && img.naturalWidth === 0) respaldo(img);
     });
 
-    // ------------------------------------------------------------------ Paso 7 · parte 2
+    // ------------------------------------------------------------------ Confirmaciones y formularios
     // Confirmación con ventana propia del sistema (en lugar del cuadro del navegador).
     // Uso: <form method="post" data-confirmar="¿Cancelar la reservación?"> … </form>
     const PELIGRO = /(eliminar|anular|cancelar|quitar|retirar|no se presentó|cerrar el turno)/i;

@@ -81,7 +81,7 @@
             </div>
         </div>
 
-        <!-- RF-34 · Anular (solo administrador) -->
+        <!-- Anular (solo administrador) -->
         <div class="col-xl-4 no-print" sec:authorize="hasRole('ADMINISTRADOR')" th:if="${!f.anulada}">
             <div class="card hvm-card border-danger">
                 <div class="card-body">

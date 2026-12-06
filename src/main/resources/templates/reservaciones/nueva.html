@@ -11,7 +11,7 @@
     </div>
     <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <!-- 1. Búsqueda de disponibilidad (RF-05) -->
+    <!-- 1. Búsqueda de disponibilidad -->
     <div class="card hvm-card mb-3">
         <div class="card-body">
             <form th:action="@{/reservaciones/nueva}" method="get" class="row g-2 align-items-end">
@@ -40,7 +40,7 @@
         </div>
     </div>
 
-    <!-- 2. Elegir habitaciones y datos de la reservación (RF-06) -->
+    <!-- 2. Elegir habitaciones y datos de la reservación -->
     <form th:if="${buscado != null and errorBusqueda == null}" th:action="@{/reservaciones/guardar}" th:object="${form}" method="post" novalidate>
         <input type="hidden" th:field="*{fechaEntrada}">
         <input type="hidden" th:field="*{fechaSalida}">

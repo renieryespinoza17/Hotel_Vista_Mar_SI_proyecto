@@ -59,7 +59,7 @@ public class ExcelService {
         Sheet h = libro.createSheet("Resumen");
         int fila = 0;
         celda(h, fila++, 0, "HOTEL VISTA MAR · CHOLUTECA", e.marca);
-        celda(h, fila++, 0, r.getTitulo() + " (" + r.getRequisito() + ")", e.titulo);
+        celda(h, fila++, 0, r.getTitulo(), e.titulo);
         celda(h, fila++, 0, "Período: " + r.getDesde().format(FECHA) + " al " + r.getHasta().format(FECHA), e.suave);
         celda(h, fila++, 0, "Generado por " + usuario + " el " + LocalDateTime.now().format(FECHA_HORA), e.suave);
         celda(h, fila++, 0, r.getDescripcion(), e.suave);

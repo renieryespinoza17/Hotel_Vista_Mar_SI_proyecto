@@ -12,6 +12,7 @@ public class Reporte {
 
     private final String codigo;
     private final String titulo;
+    /** Requerimiento que cubre (solo para la documentación; no se muestra en pantalla). */
     private final String requisito;
     private final String descripcion;
     private final LocalDate desde;

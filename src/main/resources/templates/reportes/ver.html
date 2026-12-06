@@ -9,7 +9,6 @@
             <div class="hvm-tag">GERENCIA · REPORTES</div>
             <h1 class="h4 fw-bold mb-0">
                 <span th:text="${catalogo[codigo]}">Reporte</span>
-                <span class="badge text-bg-light align-middle" th:if="${reporte != null}" th:text="${reporte.requisito}">RF</span>
             </h1>
             <p class="text-muted small mb-0" th:if="${reporte != null}" th:text="${reporte.descripcion}">Descripción</p>
         </div>

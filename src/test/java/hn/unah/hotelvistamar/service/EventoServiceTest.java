@@ -9,52 +9,46 @@ import hn.unah.hotelvistamar.model.Servicio;
 import hn.unah.hotelvistamar.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.core.JdbcTemplate;
+import hn.unah.hotelvistamar.soporte.Falsos;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-/** RF-13 y RF-14: cotización y reglas de un evento, sin base de datos (repositorios simulados con Mockito). */
+/** Cotización y reglas de un evento, sin base de datos (repositorios falsos). */
 class EventoServiceTest {
 
-    private SalonRepository salones;
-    private ServicioRepository servicios;
     private EventoService servicio;
 
     @BeforeEach
     void preparar() {
-        salones = mock(SalonRepository.class);
-        servicios = mock(ServicioRepository.class);
-        servicio = new EventoService(mock(ReservacionSalonRepository.class), salones, mock(TipoEventoRepository.class),
-                mock(ClienteRepository.class), servicios, mock(EstadoReservacionRepository.class),
-                mock(PoliticaCancelacionRepository.class), mock(CancelacionRepository.class), mock(FacturacionService.class),
-                mock(CajaService.class), mock(JdbcTemplate.class), mock(BitacoraService.class), mock(SesionService.class));
-
         Salon s = new Salon();
         s.setId(1);
         s.setNombre("Gran Salón Vista Mar");
         s.setCapacidad(200);
         s.setPrecioHora(new BigDecimal("5000.00"));
         s.setActivo(true);
-        when(salones.findById(1)).thenReturn(Optional.of(s));
 
         CategoriaServicio catering = new CategoriaServicio();
         catering.setNombre("Catering");
         catering.setAplicaA(CategoriaServicio.EVENTO);
-        when(servicios.findById(7)).thenReturn(Optional.of(servicio(7, "Menú plato fuerte", "350.00", "por persona", catering)));
-        when(servicios.findById(6)).thenReturn(Optional.of(servicio(6, "Decoración premium", "8000.00", "por evento", catering)));
-
         CategoriaServicio alimentos = new CategoriaServicio();
         alimentos.setNombre("Alimentos");
         alimentos.setAplicaA(CategoriaServicio.HABITACION);
-        when(servicios.findById(1)).thenReturn(Optional.of(servicio(1, "Desayuno buffet", "180.00", "por persona", alimentos)));
+
+        Map<Integer, Servicio> servicios = new HashMap<>();
+        servicios.put(7, servicio(7, "Menú plato fuerte", "350.00", "por persona", catering));
+        servicios.put(6, servicio(6, "Decoración premium", "8000.00", "por evento", catering));
+        servicios.put(1, servicio(1, "Desayuno buffet", "180.00", "por persona", alimentos));
+
+        // cotizar() solo usa salones y servicios; lo demás no se toca en estas pruebas
+        servicio = new EventoService(null, Falsos.repositorio(SalonRepository.class, Map.of(1, s)), null, null,
+                Falsos.repositorio(ServicioRepository.class, servicios), null, null, null, null, null, null, null, null);
     }
 
     private static Servicio servicio(int id, String nombre, String precio, String unidad, CategoriaServicio cat) {

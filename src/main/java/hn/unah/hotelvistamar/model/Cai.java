@@ -44,6 +44,31 @@ public class Cai {
         return correlativoFinal - correlativoActual;
     }
 
+    /** Facturas ya emitidas con este CAI. */
+    public int getUsados() {
+        return correlativoActual - correlativoInicial + 1;
+    }
+
+    /** Total de números autorizados por el SAR. */
+    public int getAutorizados() {
+        return correlativoFinal - correlativoInicial + 1;
+    }
+
+    /** Un CAI solo se puede corregir mientras no tenga facturas emitidas. */
+    public boolean isEditable() {
+        return getUsados() <= 0;
+    }
+
+    /** Se puede facturar con él: activo, sin vencer y con números disponibles. */
+    public boolean isVigente() {
+        return Boolean.TRUE.equals(activo) && !fechaLimite.isBefore(LocalDate.now()) && disponibles() > 0;
+    }
+
+    /** Prefijo sin el guion final, como aparece en el documento del SAR: 000-001-01. */
+    public String getPuntoEmision() {
+        return prefijo == null ? "" : prefijo.replaceAll("-$", "");
+    }
+
     /** Rango legible: 000-001-01-00000001 al 000-001-01-00005000. */
     public String rango() {
         return prefijo + String.format("%08d", correlativoInicial) + " al " + prefijo + String.format("%08d", correlativoFinal);
