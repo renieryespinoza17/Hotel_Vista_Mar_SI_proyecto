@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="mb-3">
+        <div class="hvm-tag">GERENCIA</div>
+        <h1 class="h4 fw-bold mb-0">Reportes</h1>
+        <p class="text-muted small mb-0">Elija un reporte, ajuste el período y expórtelo a PDF si lo necesita.</p>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="row g-3">
+        <div class="col-md-6 col-xl-4" th:each="r : ${catalogo}">
+            <a th:href="@{/reportes/{c}(c=${r.key})}" class="card hvm-card h-100 text-decoration-none text-reset hvm-card-link">
+                <div class="card-body d-flex gap-3 align-items-start">
+                    <span class="hvm-icono-reporte">
+                        <i class="bi" th:classappend="${iconos[r.key]}"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold" th:text="${r.value}">Reporte</div>
+                        <div class="small text-muted" th:switch="${r.key}">
+                            <span th:case="'ocupacion'">RF-17 · Noches ocupadas y % de ocupación por mes y por tipo de habitación.</span>
+                            <span th:case="'ingresos'">RF-18 · Facturado por tipo de habitación, servicios y eventos.</span>
+                            <span th:case="'eventos'">RF-19 · Eventos con ingresos, cancelaciones y montos retenidos.</span>
+                            <span th:case="'servicios'">RF-20 · Ranking de servicios adicionales por ingreso.</span>
+                            <span th:case="'mantenimiento'">RF-26 · Tareas, tiempo de atención, costos y habitaciones fuera de servicio.</span>
+                            <span th:case="'caja'">RF-29 · Turnos, ingresos por método de pago y diferencias.</span>
+                            <span th:case="*">RF-33 · Reservaciones por canal de origen.</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-4">
+            <a th:href="@{/bitacora}" class="card hvm-card h-100 text-decoration-none text-reset hvm-card-link">
+                <div class="card-body d-flex gap-3 align-items-start">
+                    <span class="hvm-icono-reporte"><i class="bi bi-journal-text"></i></span>
+                    <div>
+                        <div class="fw-bold">Bitácora de auditoría</div>
+                        <div class="small text-muted">RF-21 · Inicios de sesión y acciones críticas con usuario, fecha y hora.</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

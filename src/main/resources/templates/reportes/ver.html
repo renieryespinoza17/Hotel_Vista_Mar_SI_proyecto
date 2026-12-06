@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportes')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+        <div>
+            <div class="hvm-tag">GERENCIA · REPORTES</div>
+            <h1 class="h4 fw-bold mb-0">
+                <span th:text="${catalogo[codigo]}">Reporte</span>
+                <span class="badge text-bg-light align-middle" th:if="${reporte != null}" th:text="${reporte.requisito}">RF</span>
+            </h1>
+            <p class="text-muted small mb-0" th:if="${reporte != null}" th:text="${reporte.descripcion}">Descripción</p>
+        </div>
+        <a th:href="@{/reportes}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-grid"></i> Todos los reportes</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-2">
+            <div class="list-group hvm-lista-reportes">
+                <a th:each="r : ${catalogo}" th:href="@{/reportes/{c}(c=${r.key}, desde=${desde}, hasta=${hasta})}"
+                   class="list-group-item list-group-item-action small" th:classappend="${r.key == codigo} ? 'active'" th:text="${r.value}">Reporte</a>
+                <a th:href="@{/bitacora}" class="list-group-item list-group-item-action small">Bitácora</a>
+            </div>
+        </div>
+
+        <div class="col-lg-10">
+            <div class="card hvm-card mb-3">
+                <div class="card-body">
+                    <form th:action="@{/reportes/{c}(c=${codigo})}" method="get" class="row g-2 align-items-end">
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold" for="desde">Desde</label>
+                            <input type="date" id="desde" name="desde" th:value="${desde}" class="form-control" required>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label small fw-semibold" for="hasta">Hasta</label>
+                            <input type="date" id="hasta" name="hasta" th:value="${hasta}" class="form-control" required>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn hvm-btn-primary"><i class="bi bi-arrow-repeat"></i> Ver</button>
+                            <a th:if="${reporte != null}" th:href="@{/reportes/{c}/pdf(c=${codigo}, desde=${desde}, hasta=${hasta})}" target="_blank"
+                               class="btn hvm-btn-danger"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a>
+                        </div>
+                        <div class="col-12 small">
+                            Rápido:
+                            <a th:href="@{/reportes/{c}(c=${codigo}, desde=${mesInicio}, hasta=${mesFin})}">Este mes</a> ·
+                            <a th:href="@{/reportes/{c}(c=${codigo}, desde=${seisInicio}, hasta=${mesFin})}">Últimos 6 meses</a> ·
+                            <a th:href="@{/reportes/{c}(c=${codigo}, desde=${anioInicio}, hasta=${anioFin})}">Este año</a>
+                        </div>
+                    </form>
+                    <div th:if="${errorRango != null}" class="alert alert-danger small mt-3 mb-0" th:text="${errorRango}"></div>
+                </div>
+            </div>
+
+            <th:block th:if="${reporte != null}">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-xl-3" th:each="i : ${reporte.indicadores}">
+                        <div class="hvm-kpi-caja h-100 bg-white shadow-sm">
+                            <div class="small text-muted" th:text="${i.etiqueta}">Etiqueta</div>
+                            <div class="valor" th:text="${i.valor}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card hvm-card mb-3" th:if="${reporte.grafico != null and !#lists.isEmpty(reporte.grafico.barras)}">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-3" th:text="${reporte.grafico.titulo}">Gráfico</h2>
+                        <div class="hvm-barra-fila" th:each="b : ${reporte.grafico.barras}">
+                            <div class="hvm-barra-etiqueta small text-truncate" th:text="${b.etiqueta}" th:title="${b.etiqueta}">Etiqueta</div>
+                            <div class="hvm-barra-fondo">
+                                <div class="hvm-barra" th:style="'width:' + ${reporte.grafico.ancho(b)} + '%'"></div>
+                            </div>
+                            <div class="hvm-barra-texto small fw-semibold" th:text="${b.texto}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card hvm-card mb-3" th:each="t : ${reporte.tablas}">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-3" th:text="${t.titulo}">Tabla</h2>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 hvm-tabla-reporte">
+                                <thead class="table-light">
+                                <tr><th th:each="c, st : ${t.columnas}" th:classappend="${t.numericas[st.index]} ? 'text-end'" th:text="${c}">Col</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${t.vacia}"><td th:colspan="${#lists.size(t.columnas)}" class="text-center text-muted py-3">Sin datos en el período.</td></tr>
+                                <tr th:each="f : ${t.filas}">
+                                    <td th:each="v, st : ${f}" th:classappend="${t.numericas[st.index]} ? 'text-end text-nowrap'" th:text="${v}">v</td>
+                                </tr>
+                                </tbody>
+                                <tfoot th:if="${t.total != null and !t.vacia}">
+                                <tr class="fw-bold table-light">
+                                    <td th:each="v, st : ${t.total}" th:classappend="${t.numericas[st.index]} ? 'text-end text-nowrap'" th:text="${v}">v</td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0" th:if="${t.nota != null}" th:text="${t.nota}"></p>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

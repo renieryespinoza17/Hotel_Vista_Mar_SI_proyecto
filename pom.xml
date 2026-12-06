@@ -57,6 +57,13 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- Paso 6: exportación de reportes a PDF (RF-15, RF-17 a RF-21, RF-26, RF-29, RF-33) -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>1.3.30</version>
+        </dependency>
+
         <!-- Desarrollo -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

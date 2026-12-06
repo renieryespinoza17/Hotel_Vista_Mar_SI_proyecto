@@ -71,6 +71,23 @@
                         <i class="bi bi-tools"></i> Tareas
                     </a>
                 </li>
+                <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                       th:classappend="${#strings.startsWith(rutaActual, '/reportes') or #strings.startsWith(rutaActual, '/bitacora') ? 'active' : ''}">
+                        <i class="bi bi-bar-chart-line"></i> Reportes
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark">
+                        <li><a class="dropdown-item" th:href="@{/reportes/ocupacion}"><i class="bi bi-door-open"></i> Ocupación</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/ingresos}"><i class="bi bi-cash-stack"></i> Ingresos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/eventos}"><i class="bi bi-balloon"></i> Eventos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/servicios}"><i class="bi bi-cup-hot"></i> Servicios más vendidos</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/mantenimiento}"><i class="bi bi-tools"></i> Mantenimiento</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/caja}"><i class="bi bi-safe"></i> Cierres de caja</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reportes/canales}"><i class="bi bi-diagram-3"></i> Reservaciones por canal</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/bitacora}"><i class="bi bi-journal-text"></i> Bitácora</a></li>
+                    </ul>
+                </li>
                 <!-- Los demás módulos se agregan aquí paso a paso -->
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"

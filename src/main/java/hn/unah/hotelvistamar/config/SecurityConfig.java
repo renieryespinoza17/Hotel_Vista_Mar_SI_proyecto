@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
  *  - Inicio de sesión con usuario y contraseña (RF-01).
  *  - Acceso por rol (RF-02, RNF-02): cada módulo indica qué roles pueden entrar.
  *  - Contraseñas con BCrypt (RNF-01) y sesión que expira a los 15 minutos (RNF-10).
+ *  - Entradas, salidas e intentos fallidos quedan en la bitácora (RF-21).
  */
 @Configuration
 @EnableMethodSecurity
@@ -21,10 +22,13 @@ public class SecurityConfig {
 
     private final LoginSuccessHandler successHandler;
     private final LoginFailureHandler failureHandler;
+    private final LogoutBitacoraHandler logoutHandler;
 
-    public SecurityConfig(LoginSuccessHandler successHandler, LoginFailureHandler failureHandler) {
+    public SecurityConfig(LoginSuccessHandler successHandler, LoginFailureHandler failureHandler,
+                          LogoutBitacoraHandler logoutHandler) {
         this.successHandler = successHandler;
         this.failureHandler = failureHandler;
+        this.logoutHandler = logoutHandler;
     }
 
     @Bean
@@ -52,7 +56,8 @@ public class SecurityConfig {
                 .requestMatchers("/eventos/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers(HttpMethod.POST, "/tareas/*/asignar", "/tareas/*/cancelar").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
                 .requestMatchers("/tareas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "MANTENIMIENTO")
-                // Las reglas de los demás módulos se agregan aquí a medida que se construyen
+                // Paso 6: reportes del gerente y bitácora (RNF-02: el recepcionista no ve reportes de ingresos)
+                .requestMatchers("/reportes/**", "/bitacora/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
@@ -63,6 +68,7 @@ public class SecurityConfig {
                 .permitAll())
             .logout(logout -> logout
                 .logoutUrl("/logout")
+                .addLogoutHandler(logoutHandler)
                 .logoutSuccessUrl("/login?salir")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID"))

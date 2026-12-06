@@ -94,7 +94,7 @@ hotel-vista-mar/
 | 3 | Catálogos (servicios, salones, temporadas, políticas de cancelación, CAI) y reservaciones: disponibilidad, registro con varias habitaciones, temporada por noche, confirmación y cancelación con política | RF-05, RF-06, RF-07, RF-22, RF-31, RF-32, RNF-12 | ✅ Reniery |
 | 4 | Check-in con recargo anticipado, consumos, check-out con cobro, factura con CAI (ISV 15 % y turismo 4 %), anulación de facturas, apertura y cierre de caja con arqueo | RF-08 a RF-11, RF-27 a RF-30, RF-34, RNF-12 | ✅ Olman |
 | 5 | Salones de eventos (calendario, cotización, registro con anticipo, comprobante, saldo y cancelación con reembolso) y tareas de limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ✅ Reniery |
-| 6 | Reportes del gerente, bitácora, exportación a PDF y pruebas | RF-17 a RF-21, RF-26, RF-29, RF-33 | ⏳ Olman |
+| 6 | Reportes del gerente (ocupación, ingresos, eventos, servicios, mantenimiento, caja y canales), bitácora, exportación a PDF y pruebas unitarias | RF-17 a RF-21, RF-26, RF-29, RF-33 | ✅ Olman |
 | 7 | Diseño final de todas las pantallas | — | ⏳ Los dos |
 
 ### Reglas del paso 4 (estadías, facturación y caja)
@@ -126,3 +126,51 @@ hotel-vista-mar/
   pasa a *Mantenimiento* y no se ofrece para llegadas de hoy.
 - **Mis tareas (RF-25):** el personal de mantenimiento ve solo sus tareas (y las libres para tomar), ordenadas por prioridad;
   las inicia y las termina con el costo de repuestos. Al terminar la última, la habitación vuelve a *Disponible*.
+
+### Reglas del paso 6 (reportes, bitácora y PDF)
+
+- **Reportes (solo Administrador, RNF-02):** ocupación (RF-17), ingresos (RF-18), eventos (RF-19), servicios más vendidos (RF-20),
+  mantenimiento (RF-26), cierres de caja (RF-29) y reservaciones por canal (RF-33). Cada uno se filtra por período
+  (máximo 3 años), muestra indicadores, un gráfico de barras y sus tablas, y se exporta a **PDF** con los mismos datos.
+- Las consultas son preparadas (RNF-03) y usan las vistas `vw_ocupacion_mensual`, `vw_ingresos_mensuales`, `vw_eventos_resumen`,
+  `vw_mantenimiento` y `vw_cierres_caja`.
+- **Bitácora (RF-21):** entradas, salidas, intentos fallidos y todas las acciones críticas (cancelaciones, anulaciones, eliminaciones,
+  cierres de caja) con usuario, fecha y hora; filtros por usuario, acción, texto y fechas; exportación a PDF. La aplicación no
+  modifica ni borra la bitácora.
+
+## Pruebas
+
+### Pruebas unitarias (JUnit 5 + Mockito)
+
+En IntelliJ: clic derecho sobre `src/test/java` → **Run 'All Tests'** (o en Maven: *Lifecycle → test*). No necesitan la base de datos.
+
+| Clase | Qué comprueba |
+|---|---|
+| `PasswordEncoderTest` | Las contraseñas se guardan con BCrypt y nunca en texto plano (RNF-01) |
+| `FacturacionServiceTest` | ISV 15 %, turismo 4 % y redondeo a dos decimales; la factura de prueba cuadra (RF-11, RNF-15) |
+| `EventoServiceTest` | Cotización del evento, capacidad, fechas, horario, servicios por persona y por evento (RF-13, RF-14) |
+| `ReporteServiceTest` | Formato de montos y porcentajes, duración, meses en español y validación del período |
+| `PdfServiceTest` | El PDF se genera bien con tildes, tablas anchas y tablas vacías |
+| `ModeloTest`, `GraficoTest` | Rango y números disponibles del CAI, horas y subtotal del evento, cálculo de las barras |
+
+### Casos de prueba funcionales
+
+| N.º | Caso | Pasos | Resultado esperado |
+|---|---|---|---|
+| CP-01 | Inicio de sesión por rol | Entrar como `recepcion1` | No ve Usuarios, Administración ni Reportes |
+| CP-02 | Intento fallido | Inicio con clave incorrecta | Mensaje de error y `LOGIN_FALLIDO` en la bitácora |
+| CP-03 | Doble reservación | Reservar una habitación ya ocupada en esas fechas | La habitación no aparece disponible; el trigger lo impide |
+| CP-04 | Temporada | Reservar del 19 al 21 de diciembre | La noche del 20 lleva el ajuste de Navidad |
+| CP-05 | Cancelación de reservación | Cancelar con menos de 3 días | Aplica la política del 50 % o 0 % |
+| CP-06 | Check-in anticipado | Check-in el día de llegada antes de las 15:00 | Se carga el recargo del tipo de habitación |
+| CP-07 | Cobro sin caja | Check-out sin turno abierto | No deja cobrar y pide abrir la caja |
+| CP-08 | Factura con CAI | Check-out completo | Factura con el siguiente número del CAI, ISV y turismo; habitación Sucia con tarea de limpieza |
+| CP-09 | Anular factura | Recepcionista intenta anular | Acceso denegado; el gerente sí puede, con motivo |
+| CP-10 | Cierre con diferencia | Cerrar caja con un monto distinto al esperado | Exige justificación; queda la diferencia en el turno |
+| CP-11 | Traslape de salón | Reservar el Gran Salón el 12/12 de 18:00 a 20:00 | Mensaje: el salón ya está reservado en ese horario |
+| CP-12 | Capacidad del salón | 40 invitados en la Sala Executive (30) | Mensaje de capacidad |
+| CP-13 | Cancelar evento con anticipo | Cancelar con 30 días o más | Reembolso del 90 % registrado en caja y 10 % retenido |
+| CP-14 | Mantenimiento | Reportar mantenimiento correctivo | Habitación pasa a Mantenimiento; al terminar, Disponible |
+| CP-15 | Solo sus tareas | Entrar como `mantenimiento1` | Ve solo sus tareas y las libres, ordenadas por prioridad |
+| CP-16 | Reportes y PDF | Gerente → Reportes → Ingresos → Exportar PDF | El PDF trae los mismos totales que la pantalla |
+| CP-17 | Sesión inactiva | Dejar la sesión 15 minutos sin usar | Regresa al inicio de sesión (RNF-10) |

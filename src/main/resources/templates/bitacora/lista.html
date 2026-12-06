@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bitácora')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
+        <div>
+            <div class="hvm-tag">GERENCIA · AUDITORÍA</div>
+            <h1 class="h4 fw-bold mb-0">Bitácora <span class="badge text-bg-light align-middle">RF-21</span></h1>
+            <p class="text-muted small mb-0">Inicios y cierres de sesión, intentos fallidos y acciones del personal. Los registros no se pueden modificar ni borrar.</p>
+        </div>
+        <a th:href="@{/bitacora/pdf(usuario=${fUsuario}, accion=${fAccion}, texto=${texto}, desde=${desde}, hasta=${hasta}, criticas=${criticas})}"
+           target="_blank" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <form th:action="@{/bitacora}" method="get" class="row g-2 mb-3 align-items-end">
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="usuario">Usuario</label>
+                    <select id="usuario" name="usuario" class="form-select">
+                        <option value="">Todos</option>
+                        <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.username}" th:selected="${u.id == fUsuario}">usuario</option>
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="accion">Acción</label>
+                    <select id="accion" name="accion" class="form-select">
+                        <option value="">Todas</option>
+                        <option th:each="a : ${acciones}" th:value="${a}" th:text="${a}" th:selected="${a == fAccion}">LOGIN</option>
+                    </select>
+                </div>
+                <div class="col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="texto">Buscar en el detalle</label>
+                    <input type="search" id="texto" name="texto" th:value="${texto}" class="form-control" maxlength="60" placeholder="RV-2026, factura…">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold" for="desde">Desde</label>
+                    <input type="date" id="desde" name="desde" th:value="${desde}" class="form-control">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold" for="hasta">Hasta</label>
+                    <input type="date" id="hasta" name="hasta" th:value="${hasta}" class="form-control">
+                </div>
+                <div class="col-auto">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="criticas" name="criticas" value="true" th:checked="${criticas}">
+                        <label class="form-check-label small" for="criticas">Solo críticas</label>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button class="btn hvm-btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+                    <a th:href="@{/bitacora}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+            <p class="small text-muted" th:text="${registros.totalElements} + ' registro(s) encontrados.'">0</p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Tabla</th><th class="text-end">Registro</th><th>Detalle</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${registros.empty}"><td colspan="6" class="text-center text-muted py-4">No hay registros con esos filtros.</td></tr>
+                    <tr th:each="b : ${registros.content}" th:classappend="${b.critica} ? 'hvm-bitacora-critica'">
+                        <td class="text-nowrap small" th:text="${#temporals.format(b.fechaHora, 'dd/MM/yyyy HH:mm:ss')}">01/01</td>
+                        <td class="small"><span class="fw-semibold" th:text="${b.usuario}">usuario</span>
+                            <div class="text-muted" th:text="${b.nombreUsuario}"></div></td>
+                        <td><span class="badge" th:classappend="${b.critica} ? 'text-bg-warning' : 'text-bg-light'" th:text="${b.accion}">LOGIN</span></td>
+                        <td class="small" th:text="${b.tabla != null ? b.tabla : '—'}">—</td>
+                        <td class="small text-end" th:text="${b.idRegistro != null ? b.idRegistro : '—'}">—</td>
+                        <td class="small" th:text="${b.detalle}">Detalle</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${registros.totalPages > 1}" class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0 flex-wrap">
+                    <li class="page-item" th:classappend="${registros.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/bitacora(usuario=${fUsuario}, accion=${fAccion}, texto=${texto}, desde=${desde}, hasta=${hasta}, criticas=${criticas}, pagina=${registros.number - 1})}">Anterior</a></li>
+                    <li class="page-item disabled"><span class="page-link" th:text="'Página ' + ${registros.number + 1} + ' de ' + ${registros.totalPages}">1</span></li>
+                    <li class="page-item" th:classappend="${registros.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/bitacora(usuario=${fUsuario}, accion=${fAccion}, texto=${texto}, desde=${desde}, hasta=${hasta}, criticas=${criticas}, pagina=${registros.number + 1})}">Siguiente</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
