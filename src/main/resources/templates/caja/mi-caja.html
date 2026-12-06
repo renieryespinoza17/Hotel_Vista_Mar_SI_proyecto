@@ -3,11 +3,11 @@
 <head th:replace="~{fragments/layout :: head('Caja')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <div>
-            <div class="hvm-tag">CAJA</div>
-            <h1 class="h4 fw-bold mb-0">Mi turno de caja</h1>
+            <div class="hvm-tag">CAJA<span th:if="${turno != null}" th:text="' · TURNO #' + ${turno.id}"></span></div>
+            <h1 class="h4 fw-bold mb-0" th:text="${turno != null ? 'Cierre de caja del turno' : 'Mi turno de caja'}">Mi turno de caja</h1>
             <p class="text-muted small mb-0">Abra su turno al iniciar la jornada y ciérrelo con el arqueo del efectivo al terminar.</p>
         </div>
         <a th:href="@{/caja/turnos}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-clock-history"></i> Historial de turnos</a>
@@ -101,20 +101,32 @@
                     <h2 class="h6 fw-bold mb-2"><i class="bi bi-lock"></i> Cerrar turno (arqueo)</h2>
                     <p class="small text-muted">Cuente el efectivo de la caja y anótelo. Si no coincide con lo esperado debe justificar la diferencia.</p>
                     <form th:action="@{/caja/cerrar}" th:object="${cierre}" method="post" novalidate
-                          onsubmit="return confirm('¿Cerrar el turno? Después ya no podrá registrar cobros en él.');">
+                          data-confirmar="¿Cerrar el turno? Después ya no podrá registrar cobros en él.">
                         <div th:if="${#fields.hasGlobalErrors()}">
                             <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
                         </div>
-                        <label class="form-label small fw-semibold" for="efectivoContado">Efectivo contado (L) *</label>
-                        <input type="number" th:field="*{efectivoContado}" class="form-control mb-1" min="0" step="0.01"
-                               th:classappend="${#fields.hasErrors('efectivoContado')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{efectivoContado}"></div>
-                        <div class="small mb-3">Diferencia: <b id="diferencia">—</b></div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="esperadoVista">Efectivo esperado</label>
+                                <input type="text" id="esperadoVista" class="form-control bg-light fw-bold" readonly
+                                       th:value="'L ' + ${#numbers.formatDecimal(esperado, 1, 'COMMA', 2, 'POINT')}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold" for="efectivoContado">Efectivo contado *</label>
+                                <input type="number" th:field="*{efectivoContado}" class="form-control" min="0" step="0.01"
+                                       th:classappend="${#fields.hasErrors('efectivoContado')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{efectivoContado}"></div>
+                            </div>
+                        </div>
+                        <div id="cajaDiferencia" class="hvm-diferencia mb-3">
+                            <div class="fw-bold">Diferencia: <span id="diferencia">—</span></div>
+                            <div class="small" id="diferenciaNota">Escriba lo que contó para ver la diferencia.</div>
+                        </div>
                         <label class="form-label small fw-semibold" for="observaciones">Justificación (obligatoria si hay diferencia)</label>
                         <textarea th:field="*{observaciones}" class="form-control mb-1" rows="2" maxlength="255"
                                   th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"></textarea>
                         <div class="invalid-feedback" th:errors="*{observaciones}"></div>
-                        <button class="btn hvm-btn-danger w-100 rounded-pill mt-3"><i class="bi bi-lock"></i> Cerrar turno</button>
+                        <button class="btn hvm-btn-danger w-100 rounded-pill mt-3"><i class="bi bi-lock"></i> Cerrar turno e imprimir comprobante</button>
                     </form>
                 </div>
             </div>
@@ -128,12 +140,15 @@
         const esperado = /*[[${esperado}]]*/ 0;
         const contado = document.getElementById('efectivoContado');
         const dif = document.getElementById('diferencia');
+        const caja = document.getElementById('cajaDiferencia');
+        const nota = document.getElementById('diferenciaNota');
         function actualizar() {
             const c = parseFloat(contado.value);
-            if (isNaN(c)) { dif.textContent = '—'; dif.className = ''; return; }
-            const d = c - esperado;
-            dif.textContent = (d > 0 ? 'sobran L ' : d < 0 ? 'faltan L ' : 'L ') + Math.abs(d).toFixed(2);
-            dif.className = d === 0 ? 'text-success' : 'text-danger';
+            if (isNaN(c)) { dif.textContent = '—'; caja.className = 'hvm-diferencia mb-3'; nota.textContent = 'Escriba lo que contó para ver la diferencia.'; return; }
+            const d = Math.round((c - esperado) * 100) / 100;
+            dif.textContent = (d < 0 ? '- L ' : 'L ') + Math.abs(d).toFixed(2) + (d < 0 ? ' (faltante)' : d > 0 ? ' (sobrante)' : '');
+            caja.className = 'hvm-diferencia mb-3 ' + (d === 0 ? 'cuadra' : 'descuadre');
+            nota.textContent = d === 0 ? 'La caja cuadra.' : 'Debe justificarse para cerrar el turno; queda en la bitácora.';
         }
         contado.addEventListener('input', actualizar);
         actualizar();

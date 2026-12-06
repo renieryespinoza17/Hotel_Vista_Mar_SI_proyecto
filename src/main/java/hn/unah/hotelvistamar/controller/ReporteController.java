@@ -2,14 +2,11 @@ package hn.unah.hotelvistamar.controller;
 
 import hn.unah.hotelvistamar.dto.Reporte;
 import hn.unah.hotelvistamar.service.BitacoraService;
-import hn.unah.hotelvistamar.service.PdfService;
+import hn.unah.hotelvistamar.service.ExcelService;
 import hn.unah.hotelvistamar.service.ReglaNegocioException;
 import hn.unah.hotelvistamar.service.ReporteService;
 import hn.unah.hotelvistamar.service.SesionService;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,19 +14,19 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 
-/** Reportes del gerente con exportación a PDF. Solo el Administrador (RNF-02). */
+/** Reportes del gerente con exportación a Excel. Solo el Administrador (RNF-02). */
 @Controller
 @RequestMapping("/reportes")
 public class ReporteController {
 
     private final ReporteService reportes;
-    private final PdfService pdf;
+    private final ExcelService excel;
     private final BitacoraService bitacora;
     private final SesionService sesion;
 
-    public ReporteController(ReporteService reportes, PdfService pdf, BitacoraService bitacora, SesionService sesion) {
+    public ReporteController(ReporteService reportes, ExcelService excel, BitacoraService bitacora, SesionService sesion) {
         this.reportes = reportes;
-        this.pdf = pdf;
+        this.excel = excel;
         this.bitacora = bitacora;
         this.sesion = sesion;
     }
@@ -69,20 +66,13 @@ public class ReporteController {
         return "reportes/ver";
     }
 
-    @GetMapping("/{codigo}/pdf")
-    public ResponseEntity<byte[]> pdf(@PathVariable String codigo,
-                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-                                      @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+    @GetMapping("/{codigo}/excel")
+    public ResponseEntity<byte[]> excel(@PathVariable String codigo,
+                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
         Reporte r = reportes.generar(codigo, desde, hasta);
-        byte[] archivo = pdf.generar(r, sesion.usuarioActual().getNombreCompleto());
-        bitacora.registrar(sesion.idUsuarioActual(), "EXPORTAR_PDF", null, null, r.getTitulo() + " " + desde + " a " + hasta);
-        return descargar(archivo, "reporte-" + codigo + "-" + desde + "-a-" + hasta + ".pdf");
-    }
-
-    static ResponseEntity<byte[]> descargar(byte[] archivo, String nombre) {
-        HttpHeaders h = new HttpHeaders();
-        h.setContentType(MediaType.APPLICATION_PDF);
-        h.setContentDisposition(ContentDisposition.inline().filename(nombre).build());
-        return ResponseEntity.ok().headers(h).body(archivo);
+        byte[] archivo = excel.generar(r, sesion.usuarioActual().getNombreCompleto());
+        bitacora.registrar(sesion.idUsuarioActual(), "EXPORTAR_EXCEL", null, null, r.getTitulo() + " " + desde + " a " + hasta);
+        return Descargas.excel(archivo, "reporte-" + codigo + "-" + desde + "-a-" + hasta + ".xlsx");
     }
 }

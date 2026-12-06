@@ -29,11 +29,13 @@ public class EventoController {
     private final EventoService eventos;
     private final CajaService caja;
     private final FacturacionService facturacion;
+    private final ComprobantePdfService pdf;
 
-    public EventoController(EventoService eventos, CajaService caja, FacturacionService facturacion) {
+    public EventoController(EventoService eventos, CajaService caja, FacturacionService facturacion, ComprobantePdfService pdf) {
         this.eventos = eventos;
         this.caja = caja;
         this.facturacion = facturacion;
+        this.pdf = pdf;
     }
 
     @GetMapping
@@ -200,6 +202,16 @@ public class EventoController {
         model.addAttribute("isv", FacturacionService.isv(r.getSubtotalEvento()));
         model.addAttribute("totalEvento", r.getSubtotalEvento().add(FacturacionService.isv(r.getSubtotalEvento())));
         return "eventos/comprobante";
+    }
+
+    /** RF-15 · Comprobante en PDF para entregar al cliente. */
+    @GetMapping("/{id}/comprobante/pdf")
+    public org.springframework.http.ResponseEntity<byte[]> comprobantePdf(@PathVariable Integer id) {
+        ReservacionSalon r = eventos.evento(id);
+        java.math.BigDecimal isv = FacturacionService.isv(r.getSubtotalEvento());
+        byte[] archivo = pdf.comprobanteEvento(r, eventos.facturasDe(id), eventos.cancelacionDe(id).orElse(null),
+                isv, r.getSubtotalEvento().add(isv));
+        return Descargas.pdf(archivo, "comprobante-" + r.getCodigo() + ".pdf");
     }
 
     private void cargarDetalle(ReservacionSalon r, Model model) {

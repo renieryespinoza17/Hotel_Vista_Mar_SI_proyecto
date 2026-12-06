@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Estadías')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <div>
             <div class="hvm-tag">RECEPCIÓN</div>
@@ -46,7 +46,7 @@
                                 <td class="text-end text-nowrap">
                                     <a th:href="@{/estadias/{id}(id=${r.id})}" class="btn btn-sm btn-success rounded-pill">Check-in</a>
                                     <form th:if="${r.fechaEntrada.isBefore(hoy)}" th:action="@{/estadias/{id}/no-se-presento(id=${r.id})}" method="post" class="d-inline"
-                                          onsubmit="return confirm('¿Marcar que el huésped no se presentó? Las habitaciones quedan libres.');">
+                                          data-confirmar="¿Marcar que el huésped no se presentó? Las habitaciones quedan libres.">
                                         <button class="btn btn-sm btn-outline-secondary rounded-pill" title="No se presentó">No llegó</button>
                                     </form>
                                 </td>

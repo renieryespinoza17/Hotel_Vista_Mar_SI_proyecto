@@ -5,7 +5,7 @@ import hn.unah.hotelvistamar.dto.Reporte;
 import hn.unah.hotelvistamar.dto.Tabla;
 import hn.unah.hotelvistamar.repository.UsuarioRepository;
 import hn.unah.hotelvistamar.service.BitacoraService;
-import hn.unah.hotelvistamar.service.PdfService;
+import hn.unah.hotelvistamar.service.ExcelService;
 import hn.unah.hotelvistamar.service.ReglaNegocioException;
 import hn.unah.hotelvistamar.service.SesionService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,13 +25,13 @@ public class BitacoraController {
 
     private final BitacoraService bitacora;
     private final UsuarioRepository usuarios;
-    private final PdfService pdf;
+    private final ExcelService excel;
     private final SesionService sesion;
 
-    public BitacoraController(BitacoraService bitacora, UsuarioRepository usuarios, PdfService pdf, SesionService sesion) {
+    public BitacoraController(BitacoraService bitacora, UsuarioRepository usuarios, ExcelService excel, SesionService sesion) {
         this.bitacora = bitacora;
         this.usuarios = usuarios;
-        this.pdf = pdf;
+        this.excel = excel;
         this.sesion = sesion;
     }
 
@@ -61,7 +61,7 @@ public class BitacoraController {
         return "bitacora/lista";
     }
 
-    @GetMapping("/pdf")
+    @GetMapping("/excel")
     public ResponseEntity<byte[]> exportar(@RequestParam(required = false) Integer usuario,
                                            @RequestParam(required = false) String accion,
                                            @RequestParam(required = false) String texto,
@@ -72,7 +72,7 @@ public class BitacoraController {
         List<RegistroBitacora> lista = bitacora.paraExportar(usuario, accion, texto, desde, hasta, criticas);
         Reporte r = new Reporte("bitacora", "Bitácora de auditoría", "RF-21",
                 (criticas ? "Solo acciones críticas. " : "") + "Inicios de sesión y acciones registradas, de la más reciente a la más antigua"
-                        + (lista.size() == BitacoraService.MAX_PDF ? " (primeros " + BitacoraService.MAX_PDF + " registros)." : "."),
+                        + (lista.size() == BitacoraService.MAX_EXPORTAR ? " (primeros " + BitacoraService.MAX_EXPORTAR + " registros)." : "."),
                 desde, hasta);
         DateTimeFormatter f = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
         Tabla t = new Tabla("Registros", "Fecha y hora", "Usuario", "Acción", "Tabla", "#Registro", "Detalle");
@@ -82,8 +82,8 @@ public class BitacoraController {
         }
         r.indicador("Registros", String.valueOf(lista.size()));
         r.tabla(t);
-        byte[] archivo = pdf.generar(r, sesion.usuarioActual().getNombreCompleto());
-        bitacora.registrar(sesion.idUsuarioActual(), "EXPORTAR_PDF", "bitacora", null, "Bitácora " + desde + " a " + hasta);
-        return ReporteController.descargar(archivo, "bitacora-" + desde + "-a-" + hasta + ".pdf");
+        byte[] archivo = excel.generar(r, sesion.usuarioActual().getNombreCompleto());
+        bitacora.registrar(sesion.idUsuarioActual(), "EXPORTAR_EXCEL", "bitacora", null, "Bitácora " + desde + " a " + hasta);
+        return Descargas.excel(archivo, "bitacora-" + desde + "-a-" + hasta + ".xlsx");
     }
 }

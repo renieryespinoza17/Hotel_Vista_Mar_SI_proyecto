@@ -40,4 +40,9 @@ public class TipoHabitacion {
     public void setPrecioBase(BigDecimal precioBase) { this.precioBase = precioBase; }
     public BigDecimal getRecargoCheckin() { return recargoCheckin; }
     public void setRecargoCheckin(BigDecimal recargoCheckin) { this.recargoCheckin = recargoCheckin; }
+
+    /** Foto según el nombre (ver {@link Imagenes}). */
+    public String getImagen() {
+        return "/img/habitaciones/" + Imagenes.slug(getNombre()) + ".jpg";
+    }
 }

@@ -7,76 +7,86 @@
 <head th:fragment="head(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
     <title th:text="${titulo} + ' · Hotel Vista Mar'">Hotel Vista Mar</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
     <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 
-<!-- Barra de navegación según el rol del usuario -->
-<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark hvm-navbar">
-    <div class="container-fluid px-4">
+<!--
+    Barra de navegación (mockups 2 a 8): ícono arriba y texto abajo, agrupada por área de trabajo.
+    Cada opción se muestra solo a los roles que pueden entrar (RNF-02).
+-->
+<nav th:fragment="navbar" class="navbar navbar-expand-xl navbar-dark hvm-navbar sticky-top">
+    <div class="container-fluid px-3 px-xl-4">
         <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
             <span class="hvm-logo"><i class="bi bi-buildings"></i></span>
             <span class="fw-bold">HOTEL VISTA MAR</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
                 aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 hvm-menu">
+            <ul class="navbar-nav mx-auto mb-2 mb-xl-0 hvm-menu">
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/}" th:classappend="${rutaActual == '/' ? 'active' : ''}">
-                        <i class="bi bi-house-door"></i> Inicio
+                        <i class="bi bi-speedometer2"></i><span>Inicio</span>
                     </a>
                 </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="nav-link" th:href="@{/reservaciones}" th:classappend="${#strings.startsWith(rutaActual, '/reservaciones') ? 'active' : ''}">
-                        <i class="bi bi-calendar-check"></i> Reservaciones
+
+                <!-- Recepción: el trabajo diario con los huéspedes -->
+                <li class="nav-item dropdown" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                       th:classappend="${#strings.startsWith(rutaActual, '/reservaciones') or #strings.startsWith(rutaActual, '/estadias')
+                                        or #strings.startsWith(rutaActual, '/clientes') ? 'active' : ''}">
+                        <i class="bi bi-calendar-check"></i><span>Recepción</span>
                     </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="nav-link" th:href="@{/clientes}" th:classappend="${#strings.startsWith(rutaActual, '/clientes') ? 'active' : ''}">
-                        <i class="bi bi-people"></i> Clientes
-                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark hvm-dropdown">
+                        <li><a class="dropdown-item" th:href="@{/estadias}"><i class="bi bi-key"></i> Estadías del día <small>check-in y check-out</small></a></li>
+                        <li><a class="dropdown-item" th:href="@{/reservaciones}"><i class="bi bi-calendar-check"></i> Reservaciones</a></li>
+                        <li><a class="dropdown-item" th:href="@{/reservaciones/nueva}"><i class="bi bi-plus-circle"></i> Nueva reservación</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/clientes}"><i class="bi bi-people"></i> Clientes</a></li>
+                    </ul>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
                     <a class="nav-link" th:href="@{/habitaciones}" th:classappend="${#strings.startsWith(rutaActual, '/habitaciones') ? 'active' : ''}">
-                        <i class="bi bi-door-closed"></i> Habitaciones
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="nav-link" th:href="@{/estadias}" th:classappend="${#strings.startsWith(rutaActual, '/estadias') ? 'active' : ''}">
-                        <i class="bi bi-key"></i> Estadías
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="nav-link" th:href="@{/caja}" th:classappend="${#strings.startsWith(rutaActual, '/caja') ? 'active' : ''}">
-                        <i class="bi bi-cash-coin"></i> Caja
-                    </a>
-                </li>
-                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
-                    <a class="nav-link" th:href="@{/facturas}" th:classappend="${#strings.startsWith(rutaActual, '/facturas') ? 'active' : ''}">
-                        <i class="bi bi-receipt-cutoff"></i> Facturas
+                        <i class="bi bi-door-closed"></i><span>Habitaciones</span>
                     </a>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
                     <a class="nav-link" th:href="@{/eventos}" th:classappend="${#strings.startsWith(rutaActual, '/eventos') ? 'active' : ''}">
-                        <i class="bi bi-balloon"></i> Eventos
+                        <i class="bi bi-balloon"></i><span>Eventos</span>
                     </a>
+                </li>
+                <li class="nav-item dropdown" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
+                       th:classappend="${#strings.startsWith(rutaActual, '/caja') or #strings.startsWith(rutaActual, '/facturas') ? 'active' : ''}">
+                        <i class="bi bi-cash-coin"></i><span>Caja</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark hvm-dropdown">
+                        <li><a class="dropdown-item" th:href="@{/caja}"><i class="bi bi-safe"></i> Mi turno de caja</a></li>
+                        <li><a class="dropdown-item" th:href="@{/caja/turnos}"><i class="bi bi-clock-history"></i> Historial de turnos</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/facturas}"><i class="bi bi-receipt-cutoff"></i> Facturas</a></li>
+                    </ul>
                 </li>
                 <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA','MANTENIMIENTO')">
                     <a class="nav-link" th:href="@{/tareas}" th:classappend="${#strings.startsWith(rutaActual, '/tareas') ? 'active' : ''}">
-                        <i class="bi bi-tools"></i> Tareas
+                        <i class="bi bi-tools"></i>
+                        <span sec:authorize="hasRole('MANTENIMIENTO')">Mis tareas</span>
+                        <span sec:authorize="!hasRole('MANTENIMIENTO')">Tareas</span>
                     </a>
                 </li>
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
                        th:classappend="${#strings.startsWith(rutaActual, '/reportes') or #strings.startsWith(rutaActual, '/bitacora') ? 'active' : ''}">
-                        <i class="bi bi-bar-chart-line"></i> Reportes
+                        <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
+                    <ul class="dropdown-menu dropdown-menu-dark hvm-dropdown">
                         <li><a class="dropdown-item" th:href="@{/reportes/ocupacion}"><i class="bi bi-door-open"></i> Ocupación</a></li>
                         <li><a class="dropdown-item" th:href="@{/reportes/ingresos}"><i class="bi bi-cash-stack"></i> Ingresos</a></li>
                         <li><a class="dropdown-item" th:href="@{/reportes/eventos}"><i class="bi bi-balloon"></i> Eventos</a></li>
@@ -88,13 +98,12 @@
                         <li><a class="dropdown-item" th:href="@{/bitacora}"><i class="bi bi-journal-text"></i> Bitácora</a></li>
                     </ul>
                 </li>
-                <!-- Los demás módulos se agregan aquí paso a paso -->
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
                        th:classappend="${#strings.startsWith(rutaActual, '/usuarios') or #strings.startsWith(rutaActual, '/tipos-habitacion') or #strings.startsWith(rutaActual, '/catalogos') ? 'active' : ''}">
-                        <i class="bi bi-gear"></i> Administración
+                        <i class="bi bi-gear"></i><span>Administración</span>
                     </a>
-                    <ul class="dropdown-menu dropdown-menu-dark">
+                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-xl-end hvm-dropdown">
                         <li><a class="dropdown-item" th:href="@{/usuarios}"><i class="bi bi-person-gear"></i> Usuarios</a></li>
                         <li><a class="dropdown-item" th:href="@{/tipos-habitacion}"><i class="bi bi-tags"></i> Tipos de habitación</a></li>
                         <li><hr class="dropdown-divider"></li>
@@ -106,14 +115,18 @@
                     </ul>
                 </li>
             </ul>
-            <div class="d-flex align-items-center gap-3 text-white" sec:authorize="isAuthenticated()">
+
+            <div class="d-flex align-items-center gap-3 text-white hvm-usuario" sec:authorize="isAuthenticated()">
                 <div class="text-end lh-sm">
-                    <div class="fw-semibold small" th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">Usuario</div>
+                    <div class="fw-semibold small">
+                        <i class="bi bi-person-circle text-danger"></i>
+                        <span th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">Usuario</span>
+                    </div>
                     <span class="badge hvm-badge-rol" th:if="${usuarioActual != null}" th:text="${usuarioActual.rol.nombre}">Rol</span>
                 </div>
                 <form th:action="@{/logout}" method="post" class="m-0">
-                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">
-                        <i class="bi bi-box-arrow-right"></i> Salir
+                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3 hvm-btn-salir">
+                        <i class="bi bi-box-arrow-right"></i><span>Salir</span>
                     </button>
                 </form>
             </div>
@@ -122,23 +135,27 @@
 </nav>
 
 <!-- Mensajes de éxito o error enviados con RedirectAttributes (exito / error) -->
-<div th:fragment="alertas">
-    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle-fill me-1"></i> <span th:text="${exito}">Guardado</span>
+<div th:fragment="alertas" class="hvm-alertas">
+    <div th:if="${exito}" class="alert alert-success alert-dismissible fade show hvm-alerta" role="alert">
+        <i class="bi bi-check-circle-fill"></i> <span th:text="${exito}">Guardado</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-1"></i> <span th:text="${error}">Error</span>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show hvm-alerta" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}">Error</span>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
     </div>
 </div>
 
-<footer th:fragment="footer" class="hvm-footer text-center small text-muted py-3">
-    Hotel Vista Mar · Sistema de Gestión de Reservaciones · UNAH Campus Choluteca · ISC-341 Sistemas de Información
+<footer th:fragment="footer" class="hvm-footer small py-3">
+    <div class="container-fluid px-4 d-flex flex-wrap justify-content-between gap-2">
+        <span><i class="bi bi-buildings text-danger"></i> <b>Hotel Vista Mar</b> · Sistema de Gestión de Reservaciones</span>
+        <span>UNAH Campus Choluteca · ISC-341 Sistemas de Información · Equipo 4</span>
+    </div>
 </footer>
 
 <th:block th:fragment="scripts">
     <script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
 </th:block>
 
 </body>

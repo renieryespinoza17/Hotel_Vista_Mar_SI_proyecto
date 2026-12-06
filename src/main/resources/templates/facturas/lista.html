@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Facturas')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="mb-3">
         <div class="hvm-tag">FACTURACIÓN</div>
         <h1 class="h4 fw-bold mb-0">Facturas</h1>
@@ -43,7 +43,8 @@
                         <td class="small" th:text="${f.reservacion != null ? 'Hospedaje ' + f.reservacion.codigo : (f.reservacionSalon != null ? 'Evento ' + f.reservacionSalon.codigo : '—')}">Hospedaje</td>
                         <td class="text-end text-nowrap fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</td>
                         <td><span class="badge" th:classappend="${f.anulada} ? 'text-bg-danger' : 'text-bg-success'" th:text="${f.estado}">Emitida</span></td>
-                        <td class="text-end"><a th:href="@{/facturas/{id}(id=${f.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                        <td class="text-end text-nowrap"><a th:href="@{/facturas/{id}(id=${f.id})}" class="btn btn-sm btn-outline-dark">Ver</a>
+                            <a th:href="@{/facturas/{id}/pdf(id=${f.id})}" target="_blank" class="btn btn-sm btn-outline-danger" title="Factura en PDF"><i class="bi bi-file-earmark-pdf"></i></a></td>
                     </tr>
                     </tbody>
                 </table>

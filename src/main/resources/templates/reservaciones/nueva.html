@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Nueva reservación')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="mb-3">
         <div class="hvm-tag">HOSPEDAJE · RESERVACIONES</div>
         <h1 class="h4 fw-bold mb-0">Nueva reservación</h1>
@@ -73,8 +73,14 @@
                                     <td><input class="form-check-input hvm-hab" type="checkbox" th:field="*{habitaciones}" th:value="${h.id}"
                                                th:attr="data-subtotal=${c.subtotal},data-capacidad=${h.tipo.capacidadMax}"></td>
                                     <td class="fw-bold" th:text="${h.numero}">101</td>
-                                    <td><span th:text="${h.tipo.nombre}">Doble</span>
-                                        <div class="small text-muted" th:if="${h.observaciones != null}" th:text="${h.observaciones}"></div></td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img th:src="@{${h.tipo.imagen}}" alt="" class="hvm-mini" loading="lazy"
+                                                 th:attr="data-respaldo=@{/img/habitaciones/generica.svg}">
+                                            <div><span th:text="${h.tipo.nombre}">Doble</span>
+                                                <div class="small text-muted" th:if="${h.observaciones != null}" th:text="${h.observaciones}"></div></div>
+                                        </div>
+                                    </td>
                                     <td><i class="bi bi-person"></i> <span th:text="${h.tipo.capacidadMax}">2</span></td>
                                     <td th:text="'L ' + ${#numbers.formatDecimal(c.precioNoche, 1, 'COMMA', 2, 'POINT')}">L 0</td>
                                     <td class="fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(c.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>

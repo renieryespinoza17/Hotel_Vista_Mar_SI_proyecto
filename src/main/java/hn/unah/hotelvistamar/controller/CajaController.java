@@ -18,9 +18,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CajaController {
 
     private final CajaService caja;
+    private final hn.unah.hotelvistamar.service.ComprobantePdfService pdf;
 
-    public CajaController(CajaService caja) {
+    public CajaController(CajaService caja, hn.unah.hotelvistamar.service.ComprobantePdfService pdf) {
         this.caja = caja;
+        this.pdf = pdf;
     }
 
     @GetMapping
@@ -77,15 +79,31 @@ public class CajaController {
     /** Comprobante del turno (arqueo), imprimible. */
     @GetMapping("/turnos/{id}")
     public String comprobante(@PathVariable Integer id, Model model, org.springframework.security.core.Authentication auth) {
-        TurnoCaja t = caja.turno(id);
-        boolean admin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"));
-        if (!admin && !t.getUsuario().getUsername().equals(auth.getName()))
-            throw new ReglaNegocioException("Solo puede ver sus propios turnos de caja.");
+        TurnoCaja t = turnoVisible(id, auth);
         model.addAttribute("t", t);
         model.addAttribute("resumen", caja.resumen(t));
         model.addAttribute("pagos", caja.pagosDe(t));
         model.addAttribute("esperado", t.isAbierto() ? caja.efectivoEsperado(t) : t.getEfectivoEsperado());
         return "caja/comprobante";
+    }
+
+    /** RF-28 · Comprobante de cierre de caja en PDF. */
+    @GetMapping("/turnos/{id}/pdf")
+    public org.springframework.http.ResponseEntity<byte[]> comprobantePdf(@PathVariable Integer id,
+                                                                         org.springframework.security.core.Authentication auth) {
+        TurnoCaja t = turnoVisible(id, auth);
+        byte[] archivo = pdf.comprobanteCaja(t, caja.resumen(t), caja.pagosDe(t),
+                t.isAbierto() ? caja.efectivoEsperado(t) : t.getEfectivoEsperado());
+        return Descargas.pdf(archivo, "cierre-caja-turno-" + t.getId() + ".pdf");
+    }
+
+    /** El administrador ve todos los turnos; el recepcionista solo los suyos. */
+    private TurnoCaja turnoVisible(Integer id, org.springframework.security.core.Authentication auth) {
+        TurnoCaja t = caja.turno(id);
+        boolean admin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"));
+        if (!admin && !t.getUsuario().getUsername().equals(auth.getName()))
+            throw new ReglaNegocioException("Solo puede ver sus propios turnos de caja.");
+        return t;
     }
 
     private void cargar(Model model) {

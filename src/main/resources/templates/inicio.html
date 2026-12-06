@@ -5,70 +5,200 @@
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container-fluid px-4 py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<!-- Mockup 2 · Panel de control y ocupación (RF-17) -->
+<main class="container-xxl px-3 px-md-4 py-4">
+    <section class="hvm-hero p-4 p-md-5 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <div class="hvm-tag">PANEL PRINCIPAL</div>
-            <h1 class="h4 fw-bold mb-0">
-                Bienvenido, <span th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">usuario</span>
-            </h1>
-            <p class="text-muted small mb-0" th:text="${fechaHoy}">fecha</p>
+            <div class="small text-uppercase fw-semibold text-white-50 mb-1" th:text="${fechaHoy}">fecha</div>
+            <h1 class="h3 mb-2" sec:authorize="!hasRole('MANTENIMIENTO')">Panel de control &amp; ocupación</h1>
+            <h1 class="h3 mb-2" sec:authorize="hasRole('MANTENIMIENTO')">Limpieza y mantenimiento</h1>
+            <p class="mb-0">
+                Bienvenido, <b class="text-white" th:text="${usuarioActual != null ? usuarioActual.nombreCompleto : #authentication.name}">usuario</b>.
+                <span sec:authorize="!hasRole('MANTENIMIENTO')">Estado del Hotel Vista Mar en tiempo real.</span>
+                <span sec:authorize="hasRole('MANTENIMIENTO')">Estas son sus tareas de hoy.</span>
+            </p>
         </div>
-    </div>
+        <div class="d-flex flex-wrap gap-2" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+            <a th:href="@{/reservaciones/nueva}" class="btn btn-hero rounded-pill px-4 py-2"><i class="bi bi-plus-lg"></i> Nueva reservación</a>
+            <a th:href="@{/estadias}" class="btn btn-hero rounded-pill px-4 py-2"><i class="bi bi-key"></i> Estadías del día</a>
+        </div>
+        <div sec:authorize="hasRole('MANTENIMIENTO')">
+            <a th:href="@{/tareas}" class="btn btn-hero rounded-pill px-4 py-2"><i class="bi bi-tools"></i> Ver mis tareas</a>
+        </div>
+    </section>
 
     <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <!-- Indicadores del día -->
-    <div class="row g-3 mb-4">
+    <!-- Estado de las habitaciones, como en el mockup 2 -->
+    <div class="row g-3 mb-3">
         <div class="col-6 col-lg-3">
-            <div class="card hvm-card hvm-kpi">
-                <div class="card-body">
-                    <div class="hvm-kpi-label"><i class="bi bi-box-arrow-in-right"></i> LLEGADAS HOY</div>
-                    <div class="hvm-kpi-value" th:text="${llegadasHoy}">0</div>
+            <div class="card hvm-card hvm-kpi hvm-kpi-verde"><div class="card-body">
+                <div><div class="hvm-kpi-label">Disponibles</div><div class="hvm-kpi-value" th:text="${estados['Disponible'] ?: 0}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-door-open"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-ambar"><div class="card-body">
+                <div><div class="hvm-kpi-label">Reservadas hoy</div><div class="hvm-kpi-value" th:text="${reservadasHoy}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-bookmark-check"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-rojo"><div class="card-body">
+                <div><div class="hvm-kpi-label">Ocupadas</div><div class="hvm-kpi-value" th:text="${estados['Ocupada'] ?: 0}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-door-closed-fill"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-gris"><div class="card-body">
+                <div><div class="hvm-kpi-label">Mantenimiento</div><div class="hvm-kpi-value" th:text="${estados['Mantenimiento'] ?: 0}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-wrench-adjustable"></i></span>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card hvm-card hvm-total mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <span class="hvm-kpi-icono d-inline-flex align-items-center justify-content-center rounded-3 bg-danger-subtle text-danger" style="width:44px;height:44px">
+                <i class="bi bi-buildings"></i>
+            </span>
+            <div class="flex-grow-1" style="min-width: 220px">
+                <div class="fw-semibold">Total de habitaciones del complejo</div>
+                <div class="small text-muted">
+                    Ocupación de hoy: <b th:text="${ocupacionHoy} + ' %'">0 %</b> ·
+                    por limpiar: <b th:text="${porLimpiar}">0</b>
+                </div>
+                <div class="hvm-barra-ocupacion mt-2"><div th:style="'width:' + ${ocupacionHoy} + '%'"></div></div>
+            </div>
+            <span class="hvm-total-numero" th:text="${totalHabitaciones}">0</span>
+        </div>
+    </div>
+
+    <!-- Lo que pasa hoy -->
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-sm-6" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a th:href="@{/estadias}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-azul"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Llegadas hoy</div><div class="hvm-kpi-value" th:text="${llegadasHoy}">0</div>
+                                <div class="small text-muted">pendientes de check-in</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-box-arrow-in-right"></i></span>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a th:href="@{/estadias}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-rojo"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Salidas hoy</div><div class="hvm-kpi-value" th:text="${salidasHoy}">0</div>
+                                <div class="small text-muted">huéspedes por hacer check-out</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-box-arrow-right"></i></span>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a th:href="@{/eventos/calendario}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-ambar"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Eventos próximos</div><div class="hvm-kpi-value" th:text="${eventosSemana}">0</div>
+                                <div class="small text-muted">en los próximos 7 días</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-balloon"></i></span>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a th:href="@{/tareas}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-gris"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Tareas por hacer</div><div class="hvm-kpi-value" th:text="${tareasPendientes}">0</div>
+                                <div class="small text-muted">limpieza y mantenimiento</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-tools"></i></span>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6" sec:authorize="hasRole('MANTENIMIENTO')">
+                    <a th:href="@{/tareas}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-rojo"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Mis tareas</div><div class="hvm-kpi-value" th:text="${misTareas}">0</div>
+                                <div class="small text-muted">pendientes o en proceso</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-person-gear"></i></span>
+                        </div></div>
+                    </a>
+                </div>
+                <div class="col-sm-6" sec:authorize="hasRole('MANTENIMIENTO')">
+                    <a th:href="@{/tareas}" class="hvm-kpi-link">
+                        <div class="card hvm-card hvm-kpi hvm-kpi-ambar"><div class="card-body">
+                            <div><div class="hvm-kpi-label">Sin asignar</div><div class="hvm-kpi-value" th:text="${tareasLibres}">0</div>
+                                <div class="small text-muted">disponibles para tomar</div></div>
+                            <span class="hvm-kpi-icono"><i class="bi bi-hand-index"></i></span>
+                        </div></div>
+                    </a>
                 </div>
             </div>
         </div>
-        <div class="col-6 col-lg-3">
-            <div class="card hvm-card hvm-kpi">
+
+        <!-- Accesos rápidos según el rol -->
+        <div class="col-lg-4">
+            <div class="card hvm-card h-100">
                 <div class="card-body">
-                    <div class="hvm-kpi-label"><i class="bi bi-box-arrow-right"></i> SALIDAS HOY</div>
-                    <div class="hvm-kpi-value" th:text="${salidasHoy}">0</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="card hvm-card hvm-kpi">
-                <div class="card-body">
-                    <div class="hvm-kpi-label"><i class="bi bi-calendar-event"></i> EVENTOS (7 DÍAS)</div>
-                    <div class="hvm-kpi-value" th:text="${eventosSemana}">0</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-6 col-lg-3">
-            <div class="card hvm-card hvm-kpi">
-                <div class="card-body">
-                    <div class="hvm-kpi-label"><i class="bi bi-tools"></i> TAREAS PENDIENTES</div>
-                    <div class="hvm-kpi-value text-danger" th:text="${tareasPendientes}">0</div>
+                    <h2 class="h6 fw-bold mb-3">Accesos rápidos</h2>
+                    <div class="d-grid gap-2 hvm-accesos">
+                        <a sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')" th:href="@{/clientes/nuevo}" class="btn"><i class="bi bi-person-plus"></i> Registrar cliente</a>
+                        <a sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')" th:href="@{/eventos/nuevo}" class="btn"><i class="bi bi-easel"></i> Cotizar un evento</a>
+                        <a sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')" th:href="@{/caja}" class="btn"><i class="bi bi-cash-coin"></i> Mi turno de caja</a>
+                        <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/reportes}" class="btn"><i class="bi bi-bar-chart-line"></i> Reportes del gerente</a>
+                        <a sec:authorize="hasRole('MANTENIMIENTO')" th:href="@{/tareas/nueva}" class="btn"><i class="bi bi-exclamation-triangle"></i> Reportar un desperfecto</a>
+                        <a sec:authorize="hasRole('MANTENIMIENTO')" th:href="@{/tareas}" class="btn"><i class="bi bi-list-check"></i> Mis tareas</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Estado físico de las habitaciones -->
-    <div class="card hvm-card">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="h6 fw-bold mb-0">Estado de las habitaciones</h2>
-                <span class="text-muted small"><span th:text="${totalHabitaciones}">0</span> habitaciones activas</span>
-            </div>
-            <div class="row g-3">
-                <div class="col" th:each="e : ${estados}">
-                    <div class="hvm-estado" th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(e.key, ' ', '-'))}">
-                        <div class="small fw-semibold" th:text="${e.key}">Disponible</div>
-                        <div class="fs-3 fw-bold" th:text="${e.value}">0</div>
-                    </div>
+    <!-- Nuestras habitaciones y salones (fotos por tipo) -->
+    <div class="d-flex justify-content-between align-items-end mt-4 mb-3" sec:authorize="!hasRole('MANTENIMIENTO')">
+        <div>
+            <div class="hvm-tag">Hotel Vista Mar</div>
+            <h2 class="h5 fw-bold mb-0">Nuestras habitaciones</h2>
+        </div>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/tipos-habitacion}" class="small">Administrar tipos <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3" sec:authorize="!hasRole('MANTENIMIENTO')">
+        <div class="col-sm-6 col-xl-3" th:each="t : ${tiposHabitacion}">
+            <div class="card hvm-card h-100 overflow-hidden">
+                <div class="hvm-foto-marco">
+                    <img th:src="@{${t.imagen}}" th:alt="${t.nombre}" class="hvm-foto" loading="lazy"
+                         th:attr="data-respaldo=@{/img/habitaciones/generica.svg}">
+                    <span class="hvm-foto-precio" th:text="'L ' + ${#numbers.formatDecimal(t.precioBase, 1, 'COMMA', 0, 'POINT')} + ' / noche'">L 0</span>
+                    <span class="hvm-foto-etiqueta" th:text="${libresPorTipo[t.id] ?: 0} + ' disponible(s) ahora'">0 disponibles</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="h6 fw-bold mb-1" th:text="${t.nombre}">Doble</h3>
+                    <p class="small text-muted mb-2" th:text="${t.descripcion}">Descripción</p>
+                    <div class="small"><i class="bi bi-people text-danger"></i> Hasta <span th:text="${t.capacidadMax}">2</span> personas</div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1" sec:authorize="!hasRole('MANTENIMIENTO')">
+        <div class="col-md-6" th:each="sa : ${salonesActivos}">
+            <a th:href="@{/eventos/calendario(salon=${sa.id})}" class="card hvm-card overflow-hidden text-decoration-none text-reset h-100">
+                <div class="row g-0 h-100">
+                    <div class="col-5 hvm-foto-marco" style="aspect-ratio:auto;min-height:150px">
+                        <img th:src="@{${sa.imagen}}" th:alt="${sa.nombre}" class="hvm-foto position-absolute top-0 start-0" loading="lazy"
+                             th:attr="data-respaldo=@{/img/salones/generico.svg}">
+                    </div>
+                    <div class="col-7">
+                        <div class="card-body">
+                            <div class="hvm-tag">Salón de eventos</div>
+                            <h3 class="h6 fw-bold mb-1" th:text="${sa.nombre}">Salón</h3>
+                            <p class="small text-muted mb-2" th:text="${sa.descripcion}">Descripción</p>
+                            <div class="small"><i class="bi bi-people text-danger"></i> <span th:text="${sa.capacidad}">0</span> personas ·
+                                <b th:text="'L ' + ${#numbers.formatDecimal(sa.precioHora, 1, 'COMMA', 0, 'POINT')} + ' / hora'">L 0</b></div>
+                            <div class="small mt-2 text-danger fw-semibold">Ver disponibilidad <i class="bi bi-arrow-right"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </a>
         </div>
     </div>
 </main>

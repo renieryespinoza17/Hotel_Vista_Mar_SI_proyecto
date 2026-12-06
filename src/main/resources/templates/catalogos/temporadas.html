@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Temporadas')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="mb-3">
         <div class="hvm-tag">ADMINISTRACIÓN · CATÁLOGOS</div>
         <h1 class="h4 fw-bold mb-0">Temporadas</h1>
@@ -27,7 +27,7 @@
                         <td class="text-end text-nowrap">
                             <a th:href="@{/catalogos/temporadas(editar=${t.id})}" class="btn btn-sm btn-outline-dark"><i class="bi bi-pencil"></i></a>
                             <form th:action="@{/catalogos/temporadas/{id}/eliminar(id=${t.id})}" method="post" class="d-inline"
-                                  onsubmit="return confirm('¿Eliminar esta temporada? Solo se puede si no se ha aplicado en reservaciones.');">
+                                  data-confirmar="¿Eliminar esta temporada? Solo se puede si no se ha aplicado en reservaciones.">
                                 <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                             </form>
                         </td>

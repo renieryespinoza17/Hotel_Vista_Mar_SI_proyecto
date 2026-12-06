@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Reportes')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
         <div>
             <div class="hvm-tag">GERENCIA · REPORTES</div>
@@ -40,8 +40,8 @@
                         </div>
                         <div class="col-auto">
                             <button class="btn hvm-btn-primary"><i class="bi bi-arrow-repeat"></i> Ver</button>
-                            <a th:if="${reporte != null}" th:href="@{/reportes/{c}/pdf(c=${codigo}, desde=${desde}, hasta=${hasta})}" target="_blank"
-                               class="btn hvm-btn-danger"><i class="bi bi-file-earmark-pdf"></i> Exportar PDF</a>
+                            <a th:if="${reporte != null}" th:href="@{/reportes/{c}/excel(c=${codigo}, desde=${desde}, hasta=${hasta})}"
+                               class="btn hvm-btn-excel"><i class="bi bi-file-earmark-excel"></i> Exportar a Excel</a>
                         </div>
                         <div class="col-12 small">
                             Rápido:

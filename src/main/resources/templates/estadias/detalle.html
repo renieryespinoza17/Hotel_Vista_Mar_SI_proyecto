@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Estadía')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
         <div>
             <div class="hvm-tag">RECEPCIÓN · ESTADÍA</div>
@@ -46,7 +46,7 @@
                         <i class="bi bi-exclamation-triangle"></i> <span th:text="${impedimento}">motivo</span>
                     </div>
                     <form th:if="${impedimento == null}" th:action="@{/estadias/{id}/checkin(id=${r.id})}" method="post"
-                          onsubmit="return confirm('¿Registrar el check-in y entregar las habitaciones?');">
+                          data-confirmar="¿Registrar el check-in y entregar las habitaciones?">
                         <p class="small text-muted">La hora de entrada normal es a las 15:00. Antes de esa hora, el día de llegada, se cobra el recargo de check-in anticipado de cada tipo de habitación.</p>
                         <button class="btn btn-success rounded-pill px-4"><i class="bi bi-key"></i> Registrar check-in</button>
                     </form>
@@ -102,7 +102,7 @@
                                 <td class="small text-muted" th:text="${c.usuario.username}">usuario</td>
                                 <td class="text-end">
                                     <form th:if="${r.estado.nombre == 'En curso'}" th:action="@{/estadias/{id}/consumos/{c}/quitar(id=${r.id}, c=${c.id})}" method="post"
-                                          onsubmit="return confirm('¿Quitar este consumo de la cuenta?');">
+                                          data-confirmar="¿Quitar este consumo de la cuenta?">
                                         <button class="btn btn-sm btn-outline-danger" title="Quitar"><i class="bi bi-trash"></i></button>
                                     </form>
                                 </td>
@@ -123,7 +123,10 @@
                                 <a class="font-monospace fw-bold" th:href="@{/facturas/{id}(id=${f.id})}" th:text="${f.numero}">000</a>
                                 <span class="badge" th:classappend="${f.anulada} ? 'text-bg-danger' : 'text-bg-success'" th:text="${f.estado}">Emitida</span>
                             </span>
-                            <span class="fw-bold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</span>
+                            <span class="text-nowrap">
+                                <span class="fw-bold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</span>
+                                <a th:href="@{/facturas/{id}/pdf(id=${f.id})}" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill ms-2" title="Factura en PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                            </span>
                         </li>
                     </ul>
                 </div>
@@ -164,7 +167,7 @@
                         <div th:if="${problemaCai != null}" class="alert alert-danger small py-2" th:text="${problemaCai}"></div>
 
                         <form th:action="@{/estadias/{id}/checkout(id=${r.id})}" th:object="${cobro}" method="post" novalidate id="formCobro"
-                              onsubmit="return confirm('¿Cobrar, emitir la factura y cerrar la estadía?');">
+                              data-confirmar="¿Cobrar, emitir la factura y cerrar la estadía?">
                             <div th:if="${#fields.hasGlobalErrors()}">
                                 <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
                             </div>

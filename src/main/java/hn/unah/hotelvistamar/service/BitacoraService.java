@@ -20,7 +20,7 @@ import java.util.List;
 public class BitacoraService {
 
     public static final int POR_PAGINA = 25;
-    public static final int MAX_PDF = 2000;
+    public static final int MAX_EXPORTAR = 2000;
 
     private static final RowMapper<RegistroBitacora> MAPEO = (rs, n) -> new RegistroBitacora(
             rs.getLong("id_bitacora"), rs.getTimestamp("fecha_hora").toLocalDateTime(), rs.getString("username"),
@@ -55,12 +55,12 @@ public class BitacoraService {
         return new PageImpl<>(filas, PageRequest.of(p, POR_PAGINA), total == null ? 0 : total);
     }
 
-    /** Para exportar a PDF: los registros más recientes con los mismos filtros (hasta 2000). */
+    /** Para exportar a Excel: los registros más recientes con los mismos filtros (hasta 2000). */
     public List<RegistroBitacora> paraExportar(Integer idUsuario, String accion, String texto, LocalDate desde, LocalDate hasta,
                                                boolean soloCriticas) {
         List<Object> args = new ArrayList<>();
         String where = filtros(idUsuario, accion, texto, desde, hasta, soloCriticas, args);
-        args.add(MAX_PDF);
+        args.add(MAX_EXPORTAR);
         return jdbc.query(SELECT + where + " ORDER BY b.id_bitacora DESC LIMIT ?", MAPEO, args.toArray());
     }
 

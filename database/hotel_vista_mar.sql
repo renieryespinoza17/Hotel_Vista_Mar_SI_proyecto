@@ -665,22 +665,23 @@ INSERT INTO rol (nombre, descripcion) VALUES
  ('Administrador', 'Gerente: acceso completo, tarifas, usuarios, reportes y bitácora'),
  ('Recepcionista', 'Reservaciones, eventos, check-in, check-out, facturación y caja'),
  ('Mantenimiento', 'Solo sus tareas de limpieza y mantenimiento');
--- Contraseñas de prueba: gerente = Admin2026*, recepción = Recep2026*, mantenimiento = Mant2026*
+-- Contraseñas de prueba: gerente = Admin2026*, recepción = Recep2026*, mantenimiento (1 y 2) = Mant2026*
 INSERT INTO usuario (id_rol, username, password_hash, nombre_completo, correo) VALUES
- (1, 'gerente', '$2b$10$QqHXE8QOXBnrxNzC7Dx9B.pqjBYNJ8FVPoddVqVczZH33YWLpjYRG', 'Carlos Mejía', 'gerencia@hotelvistamar.hn'),
- (2, 'recepcion1', '$2b$10$jEDVCnDJPSjMsGAXLoMfeeru.D9kymov2g8fOie/OBjpywBrDzFuC', 'Karla Zelaya', 'recepcion@hotelvistamar.hn'),
- (2, 'recepcion2', '$2b$10$UapldROvp7zayCUW2QVMJ.silGLAZMY8gGzWTzdltM6fVfuhqzt1G', 'Luis Ordóñez', NULL),
- (3, 'mantenimiento1', '$2b$10$WhKYaEGZo4ZZYlpHf7mT5u9F9bHT37gFTSaGoMX4uZCkRdDVZYSLu', 'Marta Rivera', NULL);
+ (1, 'gerente', '$2b$10$QqHXE8QOXBnrxNzC7Dx9B.pqjBYNJ8FVPoddVqVczZH33YWLpjYRG', 'Óscar Ramón Matute Aguilar', 'gerencia@hotelvistamar.hn'),
+ (2, 'recepcion1', '$2b$10$jEDVCnDJPSjMsGAXLoMfeeru.D9kymov2g8fOie/OBjpywBrDzFuC', 'Dunia Marisol Cálix Bonilla', 'recepcion@hotelvistamar.hn'),
+ (2, 'recepcion2', '$2b$10$UapldROvp7zayCUW2QVMJ.silGLAZMY8gGzWTzdltM6fVfuhqzt1G', 'Wilmer Josué Andino Funes', NULL),
+ (3, 'mantenimiento1', '$2b$10$WhKYaEGZo4ZZYlpHf7mT5u9F9bHT37gFTSaGoMX4uZCkRdDVZYSLu', 'Santos Reinaldo Euceda Lagos', NULL),
+ (3, 'mantenimiento2', '$2b$10$WhKYaEGZo4ZZYlpHf7mT5u9F9bHT37gFTSaGoMX4uZCkRdDVZYSLu', 'Iris Yolany Padilla Turcios', NULL);
 
 INSERT INTO tipo_documento (nombre) VALUES ('DNI'), ('Pasaporte'), ('Carné de residente');
 INSERT INTO pais (nombre, codigo_iso) VALUES ('Honduras','HN'), ('El Salvador','SV'), ('Nicaragua','NI'),
  ('Guatemala','GT'), ('Costa Rica','CR'), ('Estados Unidos','US'), ('México','MX');
 INSERT INTO cliente (id_tipo_doc, numero_documento, id_pais, nombre, apellido, telefono, correo, rtn) VALUES
- (1, '0601-1990-01234', 1, 'Ana María', 'López Castillo', '9876-5432', 'ana.lopez@gmail.com', NULL),
- (1, '0801-1985-04567', 1, 'José Antonio', 'Sierra Banegas', '3345-1122', NULL, '08011985045671'),
- (2, 'A01234567', 2, 'Gabriela', 'Martínez Rivas', '+503 7012-3344', 'gmartinez@outlook.com', NULL),
- (1, '0615-1998-00321', 1, 'Kevin', 'Ramos Ponce', '8899-0011', NULL, NULL),
- (1, '0601-1995-07788', 1, 'Daniela', 'Figueroa Mendoza', '9512-3478', 'dani.figueroa@yahoo.com', NULL),
+ (1, '0601-1990-01234', 1, 'Glenda Carolina', 'Maradiaga Zúniga', '9876-5432', 'glenda.maradiaga@gmail.com', NULL),
+ (1, '0801-1985-04567', 1, 'Nelson Armando', 'Godoy Velásquez', '3345-1122', NULL, '08011985045671'),
+ (2, 'A01234567', 2, 'Roxana Elizabeth', 'Portillo Guevara', '+503 7012-3344', 'roxana.portillo@outlook.com', NULL),
+ (1, '0615-1998-00321', 1, 'Elvin Alexander', 'Ramos Sevilla', '8899-0011', NULL, NULL),
+ (1, '0601-1995-07788', 1, 'Yessenia Lizeth', 'Ordóñez Bustillo', '9512-3478', 'yessenia.ordonez@yahoo.com', NULL),
  (1, '0601-1979-00456', 1, 'Cooperativa', 'Mixta Choluteca Ltda.', '2782-0450', 'admin@coopcholuteca.hn', '06019000123456');
 
 INSERT INTO tipo_habitacion (nombre, descripcion, capacidad_max, precio_base, recargo_checkin) VALUES

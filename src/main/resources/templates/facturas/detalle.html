@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Factura')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
         <div>
             <div class="hvm-tag">FACTURACIÓN</div>
@@ -13,7 +13,8 @@
             <a th:href="@{/facturas}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Facturas</a>
             <a th:if="${f.reservacion != null}" th:href="@{/estadias/{id}(id=${f.reservacion.id})}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-key"></i> Estadía</a>
             <a th:if="${f.reservacionSalon != null}" th:href="@{/eventos/{id}(id=${f.reservacionSalon.id})}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-balloon"></i> Evento</a>
-            <button type="button" class="btn hvm-btn-primary rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+            <a th:href="@{/facturas/{id}/pdf(id=${f.id})}" target="_blank" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf"></i> Factura en PDF</a>
         </div>
     </div>
     <div class="no-print" th:insert="~{fragments/layout :: alertas}"></div>
@@ -87,7 +88,7 @@
                     <h2 class="h6 fw-bold text-danger"><i class="bi bi-slash-circle"></i> Anular factura</h2>
                     <p class="small text-muted">La factura no se borra: queda guardada con estado Anulada y el número no se vuelve a usar. El motivo queda en la bitácora.</p>
                     <form th:action="@{/facturas/{id}/anular(id=${f.id})}" method="post"
-                          onsubmit="return confirm('¿Anular la factura? Esta acción no se puede deshacer.');">
+                          data-confirmar="¿Anular la factura? Esta acción no se puede deshacer.">
                         <label class="form-label small fw-semibold" for="motivo">Motivo *</label>
                         <textarea id="motivo" name="motivo" class="form-control mb-2" rows="3" minlength="10" maxlength="200" required></textarea>
                         <button class="btn btn-outline-danger w-100 rounded-pill">Anular factura</button>

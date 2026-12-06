@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Salones de eventos')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="mb-3">
         <div class="hvm-tag">ADMINISTRACIÓN · CATÁLOGOS</div>
         <h1 class="h4 fw-bold mb-0">Salones de eventos</h1>
@@ -18,7 +18,12 @@
                     <thead><tr><th>Salón</th><th>Capacidad</th><th>Precio por hora</th><th>Estado</th><th class="text-end">Acciones</th></tr></thead>
                     <tbody>
                     <tr th:each="s : ${salones}" th:classappend="${!s.activo} ? 'text-muted'">
-                        <td><div class="fw-semibold" th:text="${s.nombre}">Salón</div><div class="small text-muted" th:text="${s.descripcion}"></div></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <img th:src="@{${s.imagen}}" alt="" class="hvm-mini" loading="lazy" th:attr="data-respaldo=@{/img/salones/generico.svg}">
+                                <div><div class="fw-semibold" th:text="${s.nombre}">Salón</div><div class="small text-muted" th:text="${s.descripcion}"></div></div>
+                            </div>
+                        </td>
                         <td><i class="bi bi-people"></i> <span th:text="${s.capacidad}">0</span></td>
                         <td th:text="'L ' + ${#numbers.formatDecimal(s.precioHora, 1, 'COMMA', 2, 'POINT')}">L 0.00</td>
                         <td><span th:if="${s.activo}" class="badge text-bg-success">Activo</span><span th:unless="${s.activo}" class="badge text-bg-secondary">Inactivo</span></td>

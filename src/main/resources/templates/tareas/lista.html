@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Tareas')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <div>
             <div class="hvm-tag">LIMPIEZA Y MANTENIMIENTO</div>
@@ -62,7 +62,7 @@
                         </td>
                         <td class="small" th:text="${t.asignado != null ? t.asignado.nombreCompleto : '—'}">—</td>
                         <td class="small">
-                            <span th:text="${t.estado.nombre}">Pendiente</span>
+                            <span class="badge" th:classappend="${'hvm-est-' + #strings.toLowerCase(#strings.replace(t.estado.nombre, ' ', '-'))}" th:text="${t.estado.nombre}">Pendiente</span>
                             <div class="text-muted" th:if="${t.fechaFin != null}" th:text="${#temporals.format(t.fechaFin, 'dd/MM HH:mm')}"></div>
                         </td>
                         <td class="text-end small" th:text="${t.costo.signum() > 0 ? 'L ' + t.costo : '—'}">—</td>
@@ -77,7 +77,7 @@
                                     <button class="btn btn-outline-dark" title="Asignar"><i class="bi bi-person-check"></i></button>
                                 </form>
                                 <form th:action="@{/tareas/{id}/cancelar(id=${t.id})}" method="post" class="input-group input-group-sm"
-                                      onsubmit="return confirm('¿Cancelar la tarea?');">
+                                      data-confirmar="¿Cancelar la tarea?">
                                     <input type="text" name="motivo" class="form-control" minlength="5" maxlength="100" required placeholder="Motivo para cancelar">
                                     <button class="btn btn-outline-danger" title="Cancelar"><i class="bi bi-x-lg"></i></button>
                                 </form>

@@ -16,9 +16,11 @@ import java.time.LocalDate;
 public class FacturaController {
 
     private final FacturacionService servicio;
+    private final hn.unah.hotelvistamar.service.ComprobantePdfService pdf;
 
-    public FacturaController(FacturacionService servicio) {
+    public FacturaController(FacturacionService servicio, hn.unah.hotelvistamar.service.ComprobantePdfService pdf) {
         this.servicio = servicio;
+        this.pdf = pdf;
     }
 
     @GetMapping
@@ -41,6 +43,13 @@ public class FacturaController {
         model.addAttribute("f", f);
         model.addAttribute("pagos", servicio.pagosDe(f));
         return "facturas/detalle";
+    }
+
+    /** La factura en PDF, para imprimir, guardar o enviar al cliente. */
+    @GetMapping("/{id}/pdf")
+    public org.springframework.http.ResponseEntity<byte[]> pdf(@PathVariable Integer id) {
+        Factura f = servicio.factura(id);
+        return Descargas.pdf(pdf.factura(f, servicio.pagosDe(f)), "factura-" + f.getNumero() + ".pdf");
     }
 
     /** Solo el administrador (regla en SecurityConfig). La factura se conserva con estado Anulada. */

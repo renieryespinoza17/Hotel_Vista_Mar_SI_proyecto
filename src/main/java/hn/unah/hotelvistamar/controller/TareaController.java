@@ -31,9 +31,19 @@ public class TareaController {
                          @RequestParam(required = false) String prioridad,
                          @RequestParam(required = false) String habitacion, Model model) {
         if (tareas.esMantenimiento()) {
-            model.addAttribute("mias", tareas.misTareas());
+            java.util.List<TareaHabitacion> mias = tareas.misTareas();
+            java.util.List<TareaHabitacion> historial = tareas.miHistorial();
+            java.time.LocalDate hoy = java.time.LocalDate.now();
+            model.addAttribute("mias", mias);
             model.addAttribute("libres", tareas.sinAsignar());
-            model.addAttribute("historial", tareas.miHistorial());
+            model.addAttribute("historial", historial);
+            // indicadores del mockup 7
+            model.addAttribute("kpiPendientes", mias.stream().filter(t -> "Pendiente".equals(t.getEstado().getNombre())).count());
+            model.addAttribute("kpiEnProceso", mias.stream().filter(t -> "En proceso".equals(t.getEstado().getNombre())).count());
+            model.addAttribute("kpiTerminadasHoy", historial.stream().filter(t -> "Terminada".equals(t.getEstado().getNombre())
+                    && t.getFechaFin() != null && t.getFechaFin().toLocalDate().equals(hoy)).count());
+            model.addAttribute("kpiFueraServicio", tareas.habitacionesActivas().stream()
+                    .filter(h -> "Mantenimiento".equals(h.getEstado().getNombre())).count());
             return "tareas/mis-tareas";
         }
         // sin filtros se muestran las tareas que faltan por hacer (Pendiente y En proceso)

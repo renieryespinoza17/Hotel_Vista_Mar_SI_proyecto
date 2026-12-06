@@ -1,45 +1,163 @@
-/* Hotel Vista Mar · estilos del sistema (mismos colores de los mockups) */
+/* =====================================================================
+   Hotel Vista Mar · estilos del sistema
+   Paso 7 · diseño final según los mockups del Avance 2:
+   azul noche (#111827) dominante, rojo Vista Mar (#e11d2a) de acento, tipografía Poppins.
+   ===================================================================== */
+
+/* ---------- Tipografía (Poppins, licencia SIL OFL, incluida en /fonts) ---------- */
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/poppins/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/poppins/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/poppins/poppins-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/poppins/poppins-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 800; font-display: swap; src: url("../fonts/poppins/poppins-latin-800-normal.woff2") format("woff2"); }
+
 :root {
     --hvm-oscuro: #111827;
+    --hvm-oscuro-2: #1f2937;
     --hvm-rojo: #e11d2a;
+    --hvm-rojo-oscuro: #b91c1c;
+    --hvm-rojo-suave: #fee2e2;
     --hvm-gris: #f3f4f6;
+    --hvm-borde: #e5e7eb;
     --hvm-texto: #1f2937;
+    --hvm-texto-suave: #6b7280;
+    --hvm-radio: 16px;
+    --hvm-sombra: 0 1px 2px rgba(17, 24, 39, .04), 0 4px 14px rgba(17, 24, 39, .05);
+    --bs-font-sans-serif: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --bs-body-font-size: .92rem;
+    --bs-primary: #111827;
+    --bs-link-color: #b91c1c;
+    --bs-link-hover-color: #7f1d1d;
+    --bs-link-color-rgb: 185, 28, 28;
+    --bs-link-hover-color-rgb: 127, 29, 29;
 }
-body { color: var(--hvm-texto); }
-.hvm-bg { background: var(--hvm-gris); min-height: 100vh; }
-.hvm-login-bg { background: linear-gradient(135deg, #111827 0%, #1f2937 55%, #3a3d44 100%); }
+body { color: var(--hvm-texto); font-family: var(--bs-font-sans-serif); -webkit-font-smoothing: antialiased; }
+.hvm-bg { background: var(--hvm-gris); min-height: 100vh; display: flex; flex-direction: column; }
+.hvm-bg > main { flex: 1 0 auto; }
+h1, h2, h3, .h4, .h5, .h6 { letter-spacing: -.2px; }
+a { text-underline-offset: 2px; }
+::selection { background: var(--hvm-rojo); color: #fff; }
 
-.hvm-navbar { background: var(--hvm-oscuro); }
-.hvm-navbar .navbar-brand { font-size: .95rem; letter-spacing: .5px; }
-.hvm-menu .nav-link { font-size: .8rem; font-weight: 600; letter-spacing: .4px; color: #9ca3af; text-transform: uppercase; }
-.hvm-menu .nav-link:hover { color: #fff; }
-.hvm-menu .nav-link.active { color: #fff; border-bottom: 2px solid var(--hvm-rojo); }
-.hvm-badge-rol { background: var(--hvm-rojo); font-size: .65rem; }
+/* ---------- Barra de navegación ---------- */
+.hvm-navbar { background: var(--hvm-oscuro); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); padding-top: .35rem; padding-bottom: .35rem; }
+.hvm-navbar .navbar-brand { font-size: .92rem; letter-spacing: .6px; }
+.hvm-logo { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+            border: 2px solid var(--hvm-rojo); border-radius: 8px; color: var(--hvm-rojo); font-size: 1rem; }
+.hvm-logo-lg { width: 64px; height: 64px; font-size: 2rem; border-width: 3px; border-radius: 16px; }
+.hvm-menu .nav-link { font-size: .72rem; font-weight: 600; letter-spacing: .6px; color: #9ca3af; text-transform: uppercase;
+                      display: flex; align-items: center; gap: .45rem; padding: .55rem .8rem !important; border-radius: 10px; }
+.hvm-menu .nav-link i { font-size: 1rem; }
+.hvm-menu .nav-link:hover, .hvm-menu .nav-link:focus { color: #fff; background: rgba(255, 255, 255, .05); }
+.hvm-menu .nav-link.active { color: #fff; }
+.hvm-menu .dropdown-toggle::after { margin-left: .1rem; opacity: .6; }
+@media (min-width: 1200px) {
+    /* en pantalla grande: ícono arriba y texto abajo, como en los mockups */
+    .hvm-menu .nav-link { flex-direction: column; gap: .15rem; padding: .35rem .75rem !important; position: relative; }
+    .hvm-menu .dropdown-toggle::after { display: none; }
+    .hvm-menu .nav-link.active::before { content: ""; position: absolute; left: 22%; right: 22%; bottom: -.35rem; height: 3px;
+                                         border-radius: 3px 3px 0 0; background: var(--hvm-rojo); }
+}
+.hvm-dropdown { border: 0; border-radius: 14px; padding: .45rem; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); min-width: 15rem; }
+.hvm-dropdown .dropdown-item { border-radius: 8px; font-size: .85rem; padding: .45rem .7rem; }
+.hvm-dropdown .dropdown-item i { color: #f87171; width: 1.3rem; display: inline-block; }
+.hvm-dropdown .dropdown-item small { display: block; margin-left: 1.3rem; color: #9ca3af; font-size: .7rem; }
+.hvm-badge-rol { background: var(--hvm-rojo); font-size: .62rem; font-weight: 600; letter-spacing: .3px; }
+.hvm-btn-salir { display: inline-flex; align-items: center; gap: .35rem; border-width: 1.5px; }
+@media (max-width: 1199.98px) {
+    .hvm-usuario { border-top: 1px solid rgba(255, 255, 255, .1); padding-top: .8rem; margin-top: .3rem; justify-content: space-between; }
+    .hvm-usuario .text-end { text-align: left !important; }
+}
 
-.hvm-logo { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-            border: 2px solid var(--hvm-rojo); border-radius: 6px; color: #fff; font-size: .95rem; }
-.hvm-logo-lg { width: 64px; height: 64px; font-size: 2rem; color: var(--hvm-oscuro); border-width: 3px; border-radius: 14px; }
-
-.hvm-card { border: 0; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
-.hvm-tag { color: var(--hvm-rojo); font-size: .7rem; font-weight: 700; letter-spacing: .8px; }
-
-.hvm-btn-primary { background: var(--hvm-oscuro); color: #fff; border: 0; }
+/* ---------- Tarjetas, botones y textos ---------- */
+.hvm-card { border: 0; border-radius: var(--hvm-radio); box-shadow: var(--hvm-sombra); }
+.hvm-tag { color: var(--hvm-rojo); font-size: .68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.hvm-btn-primary { background: var(--hvm-oscuro); color: #fff; border: 0; font-weight: 500; }
 .hvm-btn-primary:hover, .hvm-btn-primary:focus { background: #000; color: #fff; }
-.hvm-btn-danger { background: var(--hvm-rojo); color: #fff; border: 0; }
-.hvm-btn-danger:hover { background: #b91c1c; color: #fff; }
+.hvm-btn-danger { background: var(--hvm-rojo); color: #fff; border: 0; font-weight: 500; }
+.hvm-btn-danger:hover, .hvm-btn-danger:focus { background: var(--hvm-rojo-oscuro); color: #fff; }
+.btn { border-radius: 10px; }
+.btn.rounded-pill { border-radius: 999px; }
+.form-control, .form-select { border-radius: 10px; border-color: #d1d5db; }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #f87171; box-shadow: 0 0 0 .2rem rgba(225, 29, 42, .15); }
+.form-check-input:checked { background-color: var(--hvm-rojo); border-color: var(--hvm-rojo); }
+.input-group-text { background: #f9fafb; border-color: #d1d5db; color: var(--hvm-texto-suave); }
+.form-label { font-size: .8rem; }
 
-.hvm-kpi .hvm-kpi-label { font-size: .7rem; font-weight: 700; color: #4b5563; letter-spacing: .4px; }
-.hvm-kpi .hvm-kpi-value { font-size: 2rem; font-weight: 700; color: var(--hvm-oscuro); }
+/* ---------- Encabezado con imagen (inicio y login) ---------- */
+.hvm-hero { position: relative; overflow: hidden; border-radius: 20px; color: #fff; min-height: 170px;
+            background-color: var(--hvm-oscuro);
+            /* la foto del hotel va encima; si no existe, se ve la ilustración de respaldo */
+            background-image: url("../img/hotel.jpg"), url("../img/hero-vista-mar.svg");
+            background-position: center 55%, center 65%; background-size: cover, cover; background-repeat: no-repeat;
+            box-shadow: var(--hvm-sombra); min-height: 300px; }
+.hvm-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11, 17, 32, .78) 0%, rgba(11, 17, 32, .35) 50%, rgba(11, 17, 32, .05) 100%); }
+.hvm-hero > * { position: relative; }
+.hvm-hero h1 { font-weight: 800; letter-spacing: .3px; text-transform: uppercase; text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+.hvm-hero p { color: #e5e7eb; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.hvm-hero .btn-hero { background: rgba(17, 24, 39, .85); color: #fff; border: 1px solid rgba(255, 255, 255, .15); backdrop-filter: blur(4px); font-weight: 600; }
+.hvm-hero .btn-hero:hover { background: var(--hvm-rojo); border-color: var(--hvm-rojo); }
 
+/* ---------- Indicadores del panel (mockup 2) ---------- */
+.hvm-kpi { height: 100%; }
+.hvm-kpi .card-body { display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
+.hvm-kpi .hvm-kpi-label { font-size: .7rem; font-weight: 700; color: #4b5563; letter-spacing: .5px; text-transform: uppercase; }
+.hvm-kpi .hvm-kpi-value { font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--hvm-oscuro); }
+.hvm-kpi .hvm-kpi-icono { width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+                          font-size: 1.35rem; flex-shrink: 0; }
+.hvm-kpi-verde .hvm-kpi-value { color: #15803d; } .hvm-kpi-verde .hvm-kpi-icono { background: #dcfce7; color: #15803d; }
+.hvm-kpi-ambar .hvm-kpi-value { color: #b45309; } .hvm-kpi-ambar .hvm-kpi-icono { background: #fef3c7; color: #b45309; }
+.hvm-kpi-rojo .hvm-kpi-value { color: var(--hvm-rojo); } .hvm-kpi-rojo .hvm-kpi-icono { background: var(--hvm-rojo-suave); color: var(--hvm-rojo); }
+.hvm-kpi-gris .hvm-kpi-value { color: #4b5563; } .hvm-kpi-gris .hvm-kpi-icono { background: #e5e7eb; color: #374151; }
+.hvm-kpi-azul .hvm-kpi-value { color: #1d4ed8; } .hvm-kpi-azul .hvm-kpi-icono { background: #dbeafe; color: #1d4ed8; }
+a.hvm-kpi-link { text-decoration: none; color: inherit; display: block; height: 100%; }
+a.hvm-kpi-link .card { transition: transform .12s ease, box-shadow .12s ease; }
+a.hvm-kpi-link:hover .card { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(17, 24, 39, .09); }
+.hvm-total { border-left: 4px solid var(--hvm-rojo) !important; }
+.hvm-total-numero { background: var(--hvm-rojo); color: #fff; font-weight: 700; border-radius: 999px; padding: .25rem .9rem; font-size: 1.1rem; }
+.hvm-barra-ocupacion { height: 10px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.hvm-barra-ocupacion > div { height: 100%; background: linear-gradient(90deg, #f87171, var(--hvm-rojo)); border-radius: 999px; }
+.hvm-accesos .btn { text-align: left; padding: .8rem 1rem; display: flex; gap: .7rem; align-items: center; background: #fff;
+                    border: 1px solid var(--hvm-borde); color: var(--hvm-texto); font-weight: 500; }
+.hvm-accesos .btn i { color: var(--hvm-rojo); font-size: 1.2rem; }
+.hvm-accesos .btn:hover { border-color: var(--hvm-rojo); background: #fff5f5; }
+
+/* ---------- Estados de habitación ---------- */
 .hvm-estado { border-radius: 12px; padding: .8rem 1rem; background: #f9fafb; border-left: 0; }
 .hvm-estado-disponible { background: #dcfce7; color: #166534; }
-.hvm-estado-ocupada { background: #dbeafe; color: #1e40af; }
+.hvm-estado-ocupada { background: #fee2e2; color: #991b1b; }
 .hvm-estado-sucia { background: #fef3c7; color: #92400e; }
 .hvm-estado-en-limpieza { background: #e0f2fe; color: #075985; }
-.hvm-estado-mantenimiento { background: #fee2e2; color: #991b1b; }
+.hvm-estado-mantenimiento { background: #e5e7eb; color: #374151; }
 
-.table thead th { font-size: .72rem; color: #6b7280; letter-spacing: .4px; text-transform: uppercase; }
-.hvm-footer { border-top: 1px solid #e5e7eb; }
+/* ---------- Tablas y pie ---------- */
+.table { --bs-table-bg: transparent; }
+.table thead th { font-size: .7rem; font-weight: 600; color: #6b7280; letter-spacing: .5px; text-transform: uppercase; white-space: nowrap; }
+.hvm-footer { border-top: 1px solid var(--hvm-borde); background: #fff; color: var(--hvm-texto-suave); margin-top: 2rem; }
+
+/* ---------- Mensajes ---------- */
+.hvm-alerta { border: 0; border-radius: 12px; box-shadow: var(--hvm-sombra); display: flex; gap: .5rem; align-items: flex-start; }
+.hvm-alerta i { margin-top: .1rem; }
+
+/* ---------- Inicio de sesión (mockup 1) ---------- */
+.hvm-login-bg { background: radial-gradient(ellipse at top, #1f2937 0%, #111827 45%, #0b1120 100%); min-height: 100vh; }
+.hvm-login { border-radius: 22px; overflow: hidden; box-shadow: 0 25px 60px rgba(0, 0, 0, .45); max-width: 900px; }
+.hvm-login-arte { position: relative; color: #fff; padding: 3rem 2.5rem; min-height: 420px;
+                  background-color: var(--hvm-oscuro);
+                  background-image: url("../img/hotel.jpg"), url("../img/hero-vista-mar.svg");
+                  background-position: center, 72% 100%; background-size: cover, auto 120%; background-repeat: no-repeat; }
+.hvm-login-arte::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 17, 32, .75) 0%, rgba(11, 17, 32, .2) 50%, rgba(11, 17, 32, .8) 100%); }
+.hvm-login-arte > * { position: relative; }
+.hvm-login-arte .hvm-logo { width: 52px; height: 52px; font-size: 1.6rem; border-radius: 14px; }
+.hvm-login-arte ul li { margin-bottom: .7rem; color: #e5e7eb; font-size: .85rem; }
+.hvm-login-arte ul li i { color: var(--hvm-rojo); margin-right: .5rem; }
+.hvm-login-form { background: #fff; padding: 3rem 2.5rem; }
+.hvm-login-form .form-control { background: #eef2ff; border-color: transparent; padding: .65rem .8rem; }
+.hvm-login-form .form-control:focus { background: #fff; border-color: #f87171; }
+.hvm-login-form .input-group-text { background: #fff; border-color: #e5e7eb; }
+
+/* ---------- Páginas de error ---------- */
+.hvm-error-codigo { font-size: 5rem; font-weight: 800; line-height: 1; color: var(--hvm-rojo);
+                    background: linear-gradient(135deg, var(--hvm-rojo), #7f1d1d); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
 /* Paso 2 */
 .badge.hvm-estado { padding: .4em .8em; border-radius: 999px; font-weight: 600; }
@@ -102,3 +220,99 @@ body { color: var(--hvm-texto); }
 .hvm-barra-texto { text-align: right; }
 .hvm-tabla-reporte td, .hvm-tabla-reporte th { font-size: .85rem; }
 .hvm-bitacora-critica { background: #fff7ed; }
+
+/* ---------- Paso 7 · pantallas pequeñas ---------- */
+@media (max-width: 575.98px) {
+    .hvm-kpi .hvm-kpi-icono { width: 38px; height: 38px; font-size: 1.1rem; }
+    .hvm-kpi .hvm-kpi-value { font-size: 1.6rem; }
+    .hvm-kpi .hvm-kpi-label { font-size: .64rem; }
+    .hvm-kpi .card-body { padding: .85rem; }
+    .hvm-login-arte, .hvm-login-form { padding: 2rem 1.5rem; }
+    .hvm-login-arte { min-height: 0; }
+}
+.hvm-kpi .card-body > div:first-child { min-width: 0; }
+
+/* =====================================================================
+   Paso 7 · parte 2: módulos (tablas, formularios, acciones y confirmaciones)
+   ===================================================================== */
+
+/* Tablas como en el mockup 3: encabezado rosado suave, filas con aire y resaltado al pasar */
+.hvm-card .table { margin-bottom: 0; }
+.hvm-card .table > thead > tr > th { background: #fbf4f4; border-bottom: 1px solid #f3dede; padding-top: .7rem; padding-bottom: .7rem; }
+.hvm-card .table > thead > tr > th:first-child { border-top-left-radius: 10px; }
+.hvm-card .table > thead > tr > th:last-child { border-top-right-radius: 10px; }
+.hvm-card .table > tbody > tr > td { padding-top: .7rem; padding-bottom: .7rem; border-color: #f1f2f4; }
+.hvm-card .table > tbody > tr { transition: background-color .12s ease; }
+.hvm-card .table > tbody > tr:hover > td { background: #fafafa; }
+.hvm-card .table-sm > tbody > tr > td, .hvm-card .table-sm > thead > tr > th { padding-top: .45rem; padding-bottom: .45rem; }
+.hvm-card .table > tfoot > tr > td { border-top: 2px solid var(--hvm-borde); }
+.table .badge { font-weight: 600; letter-spacing: .2px; padding: .4em .75em; border-radius: 999px; }
+.hvm-monto { color: var(--hvm-rojo); font-weight: 600; white-space: nowrap; }
+
+/* Botones de acción dentro de tablas: discretos y redondos */
+.table td .btn-sm { border-radius: 999px; padding: .25rem .65rem; font-size: .78rem; }
+.table td .btn-outline-dark { border-color: #e5e7eb; color: #374151; }
+.table td .btn-outline-dark:hover { background: var(--hvm-oscuro); border-color: var(--hvm-oscuro); color: #fff; }
+.table td .btn-outline-danger { border-color: #fecaca; }
+.table td .btn-outline-success { border-color: #bbf7d0; }
+
+/* Formularios (mockup 4) */
+.hvm-card .card-body > h2.h6 { display: flex; align-items: center; gap: .45rem; }
+.hvm-card .card-body > h2.h6 > i:first-child { color: var(--hvm-rojo); }
+.form-control::placeholder { color: #9ca3af; }
+.invalid-feedback { font-size: .78rem; }
+.form-text { font-size: .75rem; }
+.alert { border-radius: 12px; }
+.alert-warning { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.alert-info { background: #ecfeff; border-color: #a5f3fc; color: #155e75; }
+
+/* Filtros arriba de las tablas */
+.hvm-card form.row.g-2.mb-3 { background: #f9fafb; border-radius: 12px; padding: .6rem .6rem .6rem 0; margin-left: 0; }
+
+/* Paginación */
+.pagination .page-link { color: var(--hvm-oscuro); border-color: var(--hvm-borde); }
+.pagination .page-item.active .page-link { background: var(--hvm-oscuro); border-color: var(--hvm-oscuro); color: #fff; }
+
+/* Ventana de confirmación */
+.hvm-modal { border: 0; border-radius: 20px; box-shadow: 0 25px 60px rgba(0, 0, 0, .25); }
+.hvm-modal-icono { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                   font-size: 1.8rem; background: #e5e7eb; color: var(--hvm-oscuro); }
+.hvm-modal-icono.peligro { background: var(--hvm-rojo-suave); color: var(--hvm-rojo); }
+.modal-backdrop.show { opacity: .55; }
+
+/* Mis tareas (mockup 7) */
+.hvm-tabla-tareas td { vertical-align: middle; }
+.hvm-tabla-tareas .badge { min-width: 4.6rem; }
+.hvm-est-pendiente { background: #6b7280; color: #fff; }
+.hvm-est-en-proceso { background: #2563eb; color: #fff; }
+.hvm-est-terminada { background: #16a34a; color: #fff; }
+.hvm-est-cancelada { background: #e5e7eb; color: #374151; }
+.hvm-prio-alta { background: #dc2626 !important; color: #fff !important; }
+.hvm-prio-media { background: #f59e0b !important; color: #fff !important; }
+.hvm-prio-baja { background: #16a34a !important; color: #fff !important; }
+
+/* Botón mientras se envía */
+button[data-hvm-enviando] { cursor: progress; }
+
+@media (max-width: 767.98px) {
+    .hvm-card .card-body { padding: 1rem; }
+    .hvm-card form.row.g-2.mb-3 { padding: .5rem .5rem .5rem 0; }
+    h1.h4 { font-size: 1.2rem; }
+}
+
+/* Cierre de caja (mockup 8) */
+.hvm-diferencia { border-radius: 10px; padding: .6rem .8rem; background: #f9fafb; border-left: 4px solid #d1d5db; }
+.hvm-diferencia.cuadra { background: #f0fdf4; border-left-color: #16a34a; color: #166534; }
+.hvm-diferencia.descuadre { background: #fef2f2; border-left-color: var(--hvm-rojo); color: #991b1b; }
+
+/* ---------- Fotos de habitaciones y salones ---------- */
+.hvm-foto-marco { position: relative; aspect-ratio: 3 / 2; background: #111827; overflow: hidden; }
+.hvm-foto { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.card:hover .hvm-foto { transform: scale(1.04); }
+.hvm-foto-etiqueta { position: absolute; left: .75rem; bottom: .75rem; background: rgba(17, 24, 39, .8); color: #fff;
+                     font-size: .72rem; font-weight: 600; padding: .25rem .6rem; border-radius: 999px; backdrop-filter: blur(3px); }
+.hvm-foto-precio { position: absolute; right: .75rem; top: .75rem; background: var(--hvm-rojo); color: #fff; font-weight: 700;
+                   font-size: .8rem; padding: .3rem .7rem; border-radius: 999px; }
+.hvm-mini { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; background: #111827; flex-shrink: 0; }
+.hvm-btn-excel { background: #166534; color: #fff; border: 0; font-weight: 500; }
+.hvm-btn-excel:hover, .hvm-btn-excel:focus { background: #14532d; color: #fff; }

@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Turnos de caja')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <div>
             <div class="hvm-tag">CAJA</div>
@@ -30,7 +30,8 @@
                         <td class="text-end fw-bold" th:classappend="${t.diferencia != null and t.diferencia.signum() != 0} ? 'text-danger'"
                             th:text="${t.diferencia != null ? 'L ' + t.diferencia : '—'}">—</td>
                         <td><span class="badge" th:classappend="${t.abierto} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${t.estado}">Abierto</span></td>
-                        <td class="text-end"><a th:href="@{/caja/turnos/{id}(id=${t.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                        <td class="text-end text-nowrap"><a th:href="@{/caja/turnos/{id}(id=${t.id})}" class="btn btn-sm btn-outline-dark">Ver</a>
+                            <a th:href="@{/caja/turnos/{id}/pdf(id=${t.id})}" target="_blank" class="btn btn-sm btn-outline-danger" title="Comprobante en PDF"><i class="bi bi-file-earmark-pdf"></i></a></td>
                     </tr>
                     </tbody>
                 </table>

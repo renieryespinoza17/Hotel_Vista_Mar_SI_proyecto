@@ -3,80 +3,122 @@
 <head th:replace="~{fragments/layout :: head('Mis tareas')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+
+<!-- Mockup 7 · Tareas de limpieza y mantenimiento, vista del rol Mantenimiento (RF-24, RF-25) -->
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
         <div>
-            <div class="hvm-tag">LIMPIEZA Y MANTENIMIENTO</div>
-            <h1 class="h4 fw-bold mb-0">Mis tareas</h1>
-            <p class="text-muted small mb-0">Primero las de prioridad alta. Al terminar, la habitación vuelve a estar disponible.</p>
+            <div class="hvm-tag">Limpieza y mantenimiento</div>
+            <h1 class="h4 fw-bold mb-0">Mis tareas asignadas</h1>
+            <p class="text-muted small mb-0">Ordenadas por prioridad · las limpiezas se crean solas al hacer check-out</p>
         </div>
-        <a th:href="@{/tareas/nueva}" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-exclamation-triangle"></i> Reportar desperfecto</a>
+        <a th:href="@{/tareas/nueva}" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-plus-lg"></i> Reportar desperfecto</a>
     </div>
     <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <div class="row g-3">
-        <div class="col-xl-8">
-            <h2 class="h6 fw-bold mb-2">Asignadas a mí <span class="badge text-bg-light" th:text="${#lists.size(mias)}">0</span></h2>
-            <div th:if="${#lists.isEmpty(mias)}" class="card hvm-card"><div class="card-body text-muted small">No tiene tareas pendientes.</div></div>
-            <div class="card hvm-card hvm-tarea mb-2" th:each="t : ${mias}" th:classappend="${#strings.toLowerCase(t.prioridad)}">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between flex-wrap gap-2">
-                        <div>
-                            <div class="fw-bold">
-                                Hab. <span th:text="${t.habitacion.numero}">101</span> · <span th:text="${t.tipo.nombre}">Limpieza</span>
-                                <span class="badge ms-1" th:classappend="${'hvm-prio-' + #strings.toLowerCase(t.prioridad)}" th:text="${t.prioridad}">Media</span>
-                                <span class="badge text-bg-light" th:text="${t.estado.nombre}">Pendiente</span>
-                            </div>
-                            <div class="small" th:text="${t.descripcion}">Descripción</div>
-                            <div class="small text-muted">
-                                Reportó <span th:text="${t.reporta.nombreCompleto}"></span> el <span th:text="${#temporals.format(t.fechaReporte, 'dd/MM HH:mm')}"></span>
-                                <span th:if="${t.fechaInicio != null}"> · iniciada <span th:text="${#temporals.format(t.fechaInicio, 'HH:mm')}"></span></span>
-                            </div>
-                        </div>
-                        <div class="text-end">
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-ambar"><div class="card-body">
+                <div><div class="hvm-kpi-label">Pendientes</div><div class="hvm-kpi-value" th:text="${kpiPendientes}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-hourglass-split"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-azul"><div class="card-body">
+                <div><div class="hvm-kpi-label">En proceso</div><div class="hvm-kpi-value" th:text="${kpiEnProceso}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-play-circle"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-verde"><div class="card-body">
+                <div><div class="hvm-kpi-label">Terminadas hoy</div><div class="hvm-kpi-value" th:text="${kpiTerminadasHoy}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-check2-circle"></i></span>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card hvm-card hvm-kpi hvm-kpi-rojo"><div class="card-body">
+                <div><div class="hvm-kpi-label">Fuera de servicio</div><div class="hvm-kpi-value" th:text="${kpiFueraServicio}">0</div></div>
+                <span class="hvm-kpi-icono"><i class="bi bi-cone-striped"></i></span>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="card hvm-card mb-3">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle hvm-tabla-tareas">
+                    <thead><tr><th>Hab.</th><th>Tipo de tarea</th><th>Descripción</th><th>Prioridad</th><th>Reportada</th><th>Estado</th><th style="min-width: 230px">Acción</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(mias)}"><td colspan="7" class="text-center text-muted py-4"><i class="bi bi-emoji-smile"></i> No tiene tareas pendientes.</td></tr>
+                    <tr th:each="t : ${mias}">
+                        <td class="fw-bold" th:text="${t.habitacion.numero}">104</td>
+                        <td th:text="${t.tipo.nombre}">Mantenimiento correctivo</td>
+                        <td class="small" th:text="${t.descripcion}">Descripción</td>
+                        <td><span class="badge" th:classappend="${'hvm-prio-' + #strings.toLowerCase(t.prioridad)}" th:text="${t.prioridad}">Alta</span></td>
+                        <td class="small text-nowrap" th:text="${#temporals.format(t.fechaReporte, 'dd/MM HH:mm')}">28/11 09:00</td>
+                        <td><span class="badge" th:classappend="${'hvm-est-' + #strings.toLowerCase(#strings.replace(t.estado.nombre, ' ', '-'))}" th:text="${t.estado.nombre}">Pendiente</span></td>
+                        <td>
                             <form th:if="${t.estado.nombre == 'Pendiente'}" th:action="@{/tareas/{id}/iniciar(id=${t.id})}" method="post">
-                                <button class="btn btn-primary rounded-pill px-3"><i class="bi bi-play-fill"></i> Iniciar</button>
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-3"><i class="bi bi-play-fill"></i> Iniciar</button>
                             </form>
                             <form th:if="${t.estado.nombre == 'En proceso'}" th:action="@{/tareas/{id}/terminar(id=${t.id})}" method="post"
-                                  class="d-flex gap-2 align-items-end" onsubmit="return confirm('¿Marcar la tarea como terminada?');">
-                                <div>
-                                    <label class="form-label small mb-0" th:for="'costo' + ${t.id}">Repuestos (L)</label>
-                                    <input type="number" name="costo" th:id="'costo' + ${t.id}" class="form-control form-control-sm" min="0" max="100000" step="0.01" value="0" style="width: 120px">
+                                  class="d-flex gap-2 align-items-center" data-confirmar="¿Marcar la tarea como terminada? La habitación quedará disponible si no tiene otras tareas.">
+                                <div class="input-group input-group-sm" style="width: 130px" title="Costo de repuestos">
+                                    <span class="input-group-text">L</span>
+                                    <input type="number" name="costo" class="form-control" min="0" max="100000" step="0.01" value="0" aria-label="Costo de repuestos">
                                 </div>
-                                <button class="btn btn-success rounded-pill px-3"><i class="bi bi-check2"></i> Terminar</button>
+                                <button class="btn btn-sm hvm-btn-primary rounded-pill px-3"><i class="bi bi-check2"></i> Terminar</button>
                             </form>
-                        </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card hvm-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-inbox"></i> Sin asignar <span class="badge text-bg-light" th:text="${#lists.size(libres)}">0</span></h2>
+                    <div th:if="${#lists.isEmpty(libres)}" class="text-muted small">No hay tareas libres.</div>
+                    <div class="table-responsive" th:unless="${#lists.isEmpty(libres)}">
+                        <table class="table table-sm align-middle">
+                            <tbody>
+                            <tr th:each="t : ${libres}">
+                                <td class="fw-bold" th:text="${t.habitacion.numero}">101</td>
+                                <td class="small"><span th:text="${t.tipo.nombre}"></span><div class="text-muted" th:text="${t.descripcion}"></div></td>
+                                <td><span class="badge" th:classappend="${'hvm-prio-' + #strings.toLowerCase(t.prioridad)}" th:text="${t.prioridad}"></span></td>
+                                <td class="text-end">
+                                    <form th:action="@{/tareas/{id}/tomar(id=${t.id})}" method="post">
+                                        <button class="btn btn-sm btn-outline-dark rounded-pill px-3">Tomar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
-
-        <div class="col-xl-4">
-            <h2 class="h6 fw-bold mb-2">Sin asignar <span class="badge text-bg-light" th:text="${#lists.size(libres)}">0</span></h2>
-            <div th:if="${#lists.isEmpty(libres)}" class="card hvm-card mb-3"><div class="card-body text-muted small">No hay tareas libres.</div></div>
-            <div class="card hvm-card hvm-tarea mb-2" th:each="t : ${libres}" th:classappend="${#strings.toLowerCase(t.prioridad)}">
-                <div class="card-body py-2 d-flex justify-content-between align-items-center gap-2">
-                    <div class="small">
-                        <b>Hab. <span th:text="${t.habitacion.numero}"></span></b> · <span th:text="${t.tipo.nombre}"></span>
-                        <span class="badge" th:classappend="${'hvm-prio-' + #strings.toLowerCase(t.prioridad)}" th:text="${t.prioridad}"></span>
-                        <div class="text-muted" th:text="${t.descripcion}"></div>
-                    </div>
-                    <form th:action="@{/tareas/{id}/tomar(id=${t.id})}" method="post">
-                        <button class="btn btn-sm btn-outline-dark rounded-pill">Tomar</button>
-                    </form>
+        <div class="col-lg-5">
+            <div class="card hvm-card h-100">
+                <div class="card-body">
+                    <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history"></i> Terminadas recientemente</h2>
+                    <div th:if="${#lists.isEmpty(historial)}" class="text-muted small">Sin historial.</div>
+                    <ul class="list-unstyled small mb-0">
+                        <li class="d-flex justify-content-between border-bottom py-2" th:each="t, st : ${historial}" th:if="${st.index < 8}">
+                            <span>Hab. <b th:text="${t.habitacion.numero}"></b> · <span th:text="${t.tipo.nombre}"></span>
+                                <span class="text-muted" th:if="${t.fechaFin != null}" th:text="' · ' + ${#temporals.format(t.fechaFin, 'dd/MM HH:mm')}"></span></span>
+                            <span>
+                                <span th:if="${t.costo.signum() > 0}" class="hvm-monto" th:text="'L ' + ${t.costo}"></span>
+                                <span class="badge" th:classappend="${'hvm-est-' + #strings.toLowerCase(t.estado.nombre)}" th:text="${t.estado.nombre}"></span>
+                            </span>
+                        </li>
+                    </ul>
                 </div>
             </div>
-
-            <h2 class="h6 fw-bold mt-4 mb-2">Terminadas recientemente</h2>
-            <ul class="list-group">
-                <li class="list-group-item small text-muted" th:if="${#lists.isEmpty(historial)}">Sin historial.</li>
-                <li class="list-group-item small" th:each="t, st : ${historial}" th:if="${st.index < 8}">
-                    Hab. <b th:text="${t.habitacion.numero}"></b> · <span th:text="${t.tipo.nombre}"></span> ·
-                    <span th:text="${t.estado.nombre}"></span>
-                    <span class="text-muted" th:if="${t.fechaFin != null}" th:text="' · ' + ${#temporals.format(t.fechaFin, 'dd/MM HH:mm')}"></span>
-                    <span th:if="${t.costo.signum() > 0}" th:text="' · L ' + ${t.costo}"></span>
-                </li>
-            </ul>
         </div>
     </div>
 </main>

@@ -3,16 +3,17 @@
 <head th:replace="~{fragments/layout :: head('Comprobante de evento')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
         <div>
             <div class="hvm-tag">SALONES Y EVENTOS</div>
             <h1 class="h4 fw-bold mb-0">Comprobante de reservación de salón</h1>
-            <p class="small text-muted mb-0">Para PDF: Imprimir → destino "Guardar como PDF".</p>
+            <p class="small text-muted mb-0">Documento para entregar al cliente.</p>
         </div>
         <div class="d-flex gap-2">
             <a th:href="@{/eventos/{id}(id=${r.id})}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Evento</a>
-            <button type="button" class="btn hvm-btn-primary rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
+            <button type="button" class="btn btn-outline-dark rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+            <a th:href="@{/eventos/{id}/comprobante/pdf(id=${r.id})}" target="_blank" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf"></i> Descargar PDF</a>
         </div>
     </div>
 

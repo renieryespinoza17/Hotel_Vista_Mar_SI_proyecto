@@ -40,7 +40,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/css/**", "/vendor/**", "/img/**", "/favicon.ico", "/error/**", "/error").permitAll()
+                .requestMatchers("/login", "/css/**", "/vendor/**", "/img/**", "/fonts/**", "/js/**", "/favicon.ico", "/favicon.svg", "/error/**", "/error").permitAll()
                 // Paso 2: usuarios, clientes y habitaciones
                 .requestMatchers("/usuarios/**", "/tipos-habitacion/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.GET, "/habitaciones").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")

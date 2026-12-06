@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Reservación')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
         <div>
             <div class="hvm-tag">HOSPEDAJE · RESERVACIONES</div>
@@ -116,7 +116,7 @@
                             <li>Retiene el hotel: L <span th:text="${vistaCancelacion.retenido}"></span></li>
                         </ul>
                         <form th:action="@{/reservaciones/{id}/cancelar(id=${r.id})}" method="post"
-                              onsubmit="return confirm('¿Cancelar la reservación? Esta acción no se puede deshacer.');">
+                              data-confirmar="¿Cancelar la reservación? Esta acción no se puede deshacer.">
                             <label class="form-label small fw-semibold" for="motivo">Motivo *</label>
                             <textarea id="motivo" name="motivo" class="form-control mb-2" rows="2" minlength="5" maxlength="200" required
                                       placeholder="Motivo que indica el cliente"></textarea>

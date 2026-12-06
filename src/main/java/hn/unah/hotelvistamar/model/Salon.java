@@ -40,4 +40,9 @@ public class Salon {
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public Boolean getActivo() { return activo; }
     public void setActivo(Boolean activo) { this.activo = activo; }
+
+    /** Foto según el nombre (ver {@link Imagenes}). */
+    public String getImagen() {
+        return "/img/salones/" + Imagenes.slug(getNombre()) + ".jpg";
+    }
 }

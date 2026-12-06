@@ -61,12 +61,16 @@ En *Driver properties* poner `allowPublicKeyRetrieval = true` y `useSSL = false`
 
 ### Usuarios de prueba
 
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| gerente | Admin2026* | Administrador |
-| recepcion1 | Recep2026* | Recepcionista |
-| recepcion2 | Recep2026* | Recepcionista |
-| mantenimiento1 | Mant2026* | Mantenimiento |
+| Usuario | Contraseña | Nombre | Rol |
+|---|---|---|---|
+| gerente | Admin2026* | Óscar Ramón Matute Aguilar | Administrador |
+| recepcion1 | Recep2026* | Dunia Marisol Cálix Bonilla | Recepcionista |
+| recepcion2 | Recep2026* | Wilmer Josué Andino Funes | Recepcionista |
+| mantenimiento1 | Mant2026* | Santos Reinaldo Euceda Lagos | Mantenimiento |
+| mantenimiento2 | Mant2026* | Iris Yolany Padilla Turcios | Mantenimiento |
+
+Si la base ya estaba cargada de antes, ejecute una vez `database/actualizar_nombres_paso7.sql` para poner estos nombres
+(o vuelva a cargar `hotel_vista_mar.sql` desde cero).
 
 ## Estructura
 
@@ -95,7 +99,7 @@ hotel-vista-mar/
 | 4 | Check-in con recargo anticipado, consumos, check-out con cobro, factura con CAI (ISV 15 % y turismo 4 %), anulación de facturas, apertura y cierre de caja con arqueo | RF-08 a RF-11, RF-27 a RF-30, RF-34, RNF-12 | ✅ Olman |
 | 5 | Salones de eventos (calendario, cotización, registro con anticipo, comprobante, saldo y cancelación con reembolso) y tareas de limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ✅ Reniery |
 | 6 | Reportes del gerente (ocupación, ingresos, eventos, servicios, mantenimiento, caja y canales), bitácora, exportación a PDF y pruebas unitarias | RF-17 a RF-21, RF-26, RF-29, RF-33 | ✅ Olman |
-| 7 | Diseño final de todas las pantallas | — | ⏳ Los dos |
+| 7 | Diseño final según los mockups, fotos del hotel y de las habitaciones, reportes a Excel, facturas y comprobantes en PDF, nombres de prueba hondureños | RNF-05, RNF-06, RNF-08 | ✅ Reniery |
 
 ### Reglas del paso 4 (estadías, facturación y caja)
 
@@ -127,15 +131,16 @@ hotel-vista-mar/
 - **Mis tareas (RF-25):** el personal de mantenimiento ve solo sus tareas (y las libres para tomar), ordenadas por prioridad;
   las inicia y las termina con el costo de repuestos. Al terminar la última, la habitación vuelve a *Disponible*.
 
-### Reglas del paso 6 (reportes, bitácora y PDF)
+### Reglas del paso 6 (reportes y bitácora)
 
 - **Reportes (solo Administrador, RNF-02):** ocupación (RF-17), ingresos (RF-18), eventos (RF-19), servicios más vendidos (RF-20),
   mantenimiento (RF-26), cierres de caja (RF-29) y reservaciones por canal (RF-33). Cada uno se filtra por período
-  (máximo 3 años), muestra indicadores, un gráfico de barras y sus tablas, y se exporta a **PDF** con los mismos datos.
+  (máximo 3 años), muestra indicadores, un gráfico de barras y sus tablas, y se exporta a **Excel** con los mismos datos
+  (desde el paso 7; en el paso 6 se exportaba a PDF).
 - Las consultas son preparadas (RNF-03) y usan las vistas `vw_ocupacion_mensual`, `vw_ingresos_mensuales`, `vw_eventos_resumen`,
   `vw_mantenimiento` y `vw_cierres_caja`.
 - **Bitácora (RF-21):** entradas, salidas, intentos fallidos y todas las acciones críticas (cancelaciones, anulaciones, eliminaciones,
-  cierres de caja) con usuario, fecha y hora; filtros por usuario, acción, texto y fechas; exportación a PDF. La aplicación no
+  cierres de caja) con usuario, fecha y hora; filtros por usuario, acción, texto y fechas; exportación a Excel. La aplicación no
   modifica ni borra la bitácora.
 
 ## Pruebas
@@ -150,7 +155,9 @@ En IntelliJ: clic derecho sobre `src/test/java` → **Run 'All Tests'** (o en Ma
 | `FacturacionServiceTest` | ISV 15 %, turismo 4 % y redondeo a dos decimales; la factura de prueba cuadra (RF-11, RNF-15) |
 | `EventoServiceTest` | Cotización del evento, capacidad, fechas, horario, servicios por persona y por evento (RF-13, RF-14) |
 | `ReporteServiceTest` | Formato de montos y porcentajes, duración, meses en español y validación del período |
-| `PdfServiceTest` | El PDF se genera bien con tildes, tablas anchas y tablas vacías |
+| `ExcelServiceTest` | El reporte sale en Excel con una hoja por tabla y los montos y porcentajes como números |
+| `ComprobantePdfServiceTest` | La factura sale en PDF (también anulada, con sello) |
+| `NumeroALetrasTest` | El total de la factura en letras: "CINCO MIL QUINIENTOS CUARENTA Y NUEVE LEMPIRAS CON 00/100" |
 | `ModeloTest`, `GraficoTest` | Rango y números disponibles del CAI, horas y subtotal del evento, cálculo de las barras |
 
 ### Casos de prueba funcionales
@@ -172,5 +179,29 @@ En IntelliJ: clic derecho sobre `src/test/java` → **Run 'All Tests'** (o en Ma
 | CP-13 | Cancelar evento con anticipo | Cancelar con 30 días o más | Reembolso del 90 % registrado en caja y 10 % retenido |
 | CP-14 | Mantenimiento | Reportar mantenimiento correctivo | Habitación pasa a Mantenimiento; al terminar, Disponible |
 | CP-15 | Solo sus tareas | Entrar como `mantenimiento1` | Ve solo sus tareas y las libres, ordenadas por prioridad |
-| CP-16 | Reportes y PDF | Gerente → Reportes → Ingresos → Exportar PDF | El PDF trae los mismos totales que la pantalla |
+| CP-16 | Reportes en Excel | Gerente → Reportes → Ingresos → Exportar a Excel | El Excel trae los mismos totales que la pantalla |
+| CP-18 | Factura en PDF | Facturas → Ver → Factura en PDF | PDF con CAI, rango, ISV, turismo y total en letras |
 | CP-17 | Sesión inactiva | Dejar la sesión 15 minutos sin usar | Regresa al inicio de sesión (RNF-10) |
+
+### Paso 7 · diseño final, fotos y documentos
+
+- Se siguen los mockups del Avance 2: azul noche `#111827` dominante, rojo Vista Mar `#e11d2a` de acento y tipografía **Poppins**
+  (incluida en `static/fonts`, licencia SIL OFL, funciona sin internet).
+- **Pantallas:** menú agrupado por área (ícono arriba y texto abajo, como en los mockups), inicio de sesión de dos paneles (mockup 1),
+  panel de control con encabezado ilustrado e indicadores de habitaciones (mockup 2), páginas de error, pie de página e ícono del sitio.
+  La ilustración del encabezado (`static/img/hero-vista-mar.svg`) es propia del proyecto.
+- **Módulos:** tablas como el mockup 3 (encabezado suave, montos en rojo, acciones redondas), filtros agrupados, ventana de
+  confirmación propia en lugar del cuadro del navegador, protección contra doble clic al guardar o cobrar (evita facturas
+  repetidas), mis tareas con indicadores y tabla como el mockup 7, cierre de caja con la diferencia resaltada como el mockup 8,
+  y ajustes para teléfono y tableta (RNF-08).
+- **Fotos:** cada tipo de habitación toma su foto de `static/img/habitaciones/<nombre-del-tipo>.jpg` (por ejemplo
+  `junior-suite.jpg`) y cada salón de `static/img/salones/<nombre-del-salon>.jpg`. Si un tipo nuevo no tiene foto se muestra
+  una imagen de respaldo; para cambiar una foto basta reemplazar el archivo con el mismo nombre. La fachada es `static/img/hotel.jpg`.
+- **Documentos:** los reportes del gerente y la bitácora se exportan a **Excel** (Apache POI); la factura (con el total en letras),
+  el comprobante de evento y el comprobante de cierre de caja se descargan en **PDF** (OpenPDF).
+
+### Créditos de las fotos
+
+Fotos de [Unsplash](https://unsplash.com) bajo la licencia de Unsplash (uso gratuito):
+fachada del hotel por Valeriia Bugaiova, habitación sencilla por Point3D Commercial Imaging Ltd., Junior Suite por João Emanuel.
+Las fotos de la habitación doble, la suite familiar y el salón también son de Unsplash.

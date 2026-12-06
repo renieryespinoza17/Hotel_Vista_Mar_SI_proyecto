@@ -3,7 +3,7 @@
 <head th:replace="~{fragments/layout :: head('Evento')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container-fluid px-4 py-4">
+<main class="container-xxl px-3 px-md-4 py-4">
     <div class="d-flex flex-wrap gap-2 justify-content-between align-items-start mb-3">
         <div>
             <div class="hvm-tag">SALONES Y EVENTOS</div>
@@ -20,6 +20,7 @@
         <div class="d-flex gap-2">
             <a th:href="@{/eventos}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Eventos</a>
             <a th:href="@{/eventos/{id}/comprobante(id=${r.id})}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-file-earmark-text"></i> Comprobante</a>
+            <a th:href="@{/eventos/{id}/comprobante/pdf(id=${r.id})}" target="_blank" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-file-earmark-pdf"></i> Comprobante PDF</a>
         </div>
     </div>
     <div th:replace="~{fragments/layout :: alertas}"></div>
@@ -36,6 +37,8 @@
                             <div class="small"><i class="bi bi-telephone"></i> <span th:text="${r.cliente.telefono}"></span></div>
                         </div>
                         <div class="col-md-7">
+                            <img th:src="@{${r.salon.imagen}}" alt="" class="hvm-mini float-end ms-2" style="width:96px;height:64px"
+                                 th:attr="data-respaldo=@{/img/salones/generico.svg}">
                             <div class="small text-muted">Salón</div>
                             <div class="fw-bold" th:text="${r.salon.nombre}">Salón</div>
                             <div class="small">
@@ -89,7 +92,10 @@
                                 <span class="badge text-bg-light" th:text="${f.tipo}">Anticipo</span>
                                 <span class="badge" th:classappend="${f.anulada} ? 'text-bg-danger' : 'text-bg-success'" th:text="${f.estado}">Emitida</span>
                             </span>
-                            <span class="fw-bold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</span>
+                            <span class="text-nowrap">
+                                <span class="fw-bold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</span>
+                                <a th:href="@{/facturas/{id}/pdf(id=${f.id})}" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill ms-2" title="Factura en PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                            </span>
                         </li>
                     </ul>
                 </div>
@@ -109,7 +115,7 @@
                     <div th:if="${turno == null}" class="alert alert-warning small py-2">Para cobrar abra primero su <a th:href="@{/caja}">turno de caja</a>.</div>
                     <div th:if="${problemaCai != null}" class="alert alert-danger small py-2" th:text="${problemaCai}"></div>
                     <form th:action="${esAnticipo} ? @{/eventos/{id}/anticipo(id=${r.id})} : @{/eventos/{id}/liquidar(id=${r.id})}"
-                          th:object="${cobro}" method="post" novalidate onsubmit="return confirm('¿Cobrar y emitir la factura?');">
+                          th:object="${cobro}" method="post" novalidate data-confirmar="¿Cobrar y emitir la factura?">
                         <div th:if="${#fields.hasGlobalErrors()}">
                             <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
                         </div>
@@ -180,7 +186,7 @@
                             <li>Comisión que retiene el hotel: L <span th:text="${vistaCancelacion.retenido}"></span></li>
                         </ul>
                         <form th:action="@{/eventos/{id}/cancelar(id=${r.id})}" method="post"
-                              onsubmit="return confirm('¿Cancelar el evento? Esta acción no se puede deshacer.');">
+                              data-confirmar="¿Cancelar el evento? Esta acción no se puede deshacer.">
                             <label class="form-label small fw-semibold" for="motivo">Motivo *</label>
                             <textarea id="motivo" name="motivo" class="form-control mb-2" rows="2" minlength="5" maxlength="200" required></textarea>
                             <div th:if="${vistaCancelacion.reembolso.signum() > 0}">

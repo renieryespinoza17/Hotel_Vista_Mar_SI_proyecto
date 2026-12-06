@@ -3,16 +3,20 @@
 <head th:replace="~{fragments/layout :: head('Acceso denegado')}"></head>
 <body class="hvm-bg">
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
-<main class="container py-5">
-    <div class="card hvm-card mx-auto text-center" style="max-width: 520px;">
+<main class="container py-5 d-flex align-items-center">
+    <div class="card hvm-card mx-auto text-center w-100" style="max-width: 560px;">
         <div class="card-body p-5">
-            <div class="display-5 text-danger mb-2"><i class="bi bi-shield-lock"></i></div>
-            <h1 class="h4 fw-bold">403 · Acceso denegado</h1>
-            <p class="text-muted">Su rol no tiene permiso para entrar a esta opción.</p>
-            <a th:href="@{/}" class="btn hvm-btn-primary rounded-pill px-4">Volver al inicio</a>
+            <div class="hvm-error-codigo mb-2">403</div>
+            <h1 class="h4 fw-bold"><i class="bi bi-shield-lock text-danger"></i> Acceso denegado</h1>
+            <p class="text-muted mb-4">Su rol no tiene permiso para entrar a esta opción. Si cree que es un error, consulte con el administrador.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4"><i class="bi bi-arrow-left"></i> Regresar</a>
+                <a th:href="@{/}" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-house-door"></i> Ir al inicio</a>
+            </div>
         </div>
     </div>
 </main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </body>
 </html>
