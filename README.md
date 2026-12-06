@@ -93,7 +93,7 @@ hotel-vista-mar/
 | 2 | Usuarios, clientes, habitaciones y tipos de habitación con validaciones | RF-02, RF-03, RF-04, RNF-11 | ✅ Olman |
 | 3 | Catálogos (servicios, salones, temporadas, políticas de cancelación, CAI) y reservaciones: disponibilidad, registro con varias habitaciones, temporada por noche, confirmación y cancelación con política | RF-05, RF-06, RF-07, RF-22, RF-31, RF-32, RNF-12 | ✅ Reniery |
 | 4 | Check-in con recargo anticipado, consumos, check-out con cobro, factura con CAI (ISV 15 % y turismo 4 %), anulación de facturas, apertura y cierre de caja con arqueo | RF-08 a RF-11, RF-27 a RF-30, RF-34, RNF-12 | ✅ Olman |
-| 5 | Salones de eventos con cancelación y reembolso, limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ⏳ Reniery |
+| 5 | Salones de eventos (calendario, cotización, registro con anticipo, comprobante, saldo y cancelación con reembolso) y tareas de limpieza y mantenimiento | RF-12 a RF-16, RF-23 a RF-25 | ✅ Reniery |
 | 6 | Reportes del gerente, bitácora, exportación a PDF y pruebas | RF-17 a RF-21, RF-26, RF-29, RF-33 | ⏳ Olman |
 | 7 | Diseño final de todas las pantallas | — | ⏳ Los dos |
 
@@ -109,3 +109,20 @@ hotel-vista-mar/
 - **Caja:** un turno abierto por usuario; el cierre usa el procedimiento `sp_cerrar_turno`
   (fondo inicial + cobros en efectivo − reembolsos en efectivo) y si hay diferencia la justificación es obligatoria.
 - **No se presentó:** desde el día siguiente a la llegada se puede marcar la reservación y se liberan las habitaciones.
+
+### Reglas del paso 5 (eventos y mantenimiento)
+
+- **Calendario (RF-12):** vista mensual por salón con los horarios ocupados; desde un día libre se abre la cotización.
+- **Cotización (RF-13):** horas × precio por hora del salón + decoración, catering y audiovisual; muestra ISV y el anticipo del 50 %.
+- **Registro (RF-14):** desde el día siguiente y hasta un año adelante, de 06:00 a 23:30 en medias horas, de 1 a 16 horas,
+  sin pasar la capacidad del salón y sin cruzarse con otro evento (también lo impide el trigger `trg_res_salon_validar`).
+  Los servicios "por persona" no pasan del número de invitados y los "por evento" se contratan una vez.
+- **Anticipo y comprobante (RF-15):** al cobrar el anticipo se emite factura de anticipo con el CAI y el evento queda *Confirmado*;
+  el comprobante se imprime o se guarda como PDF. El día del evento se cobra el saldo con la factura final y queda *Finalizado*.
+- **Cancelación (RF-16):** se aplica la política de eventos por días de anticipación; el reembolso se registra como pago de tipo
+  *Reembolso* en el turno de caja abierto y el resto queda como comisión retenida.
+- **Limpieza al salir (RF-23):** el check-out deja cada habitación *Sucia* y crea su tarea de limpieza (prioridad Alta si hay otra llegada hoy).
+- **Reportar (RF-24):** recepción o mantenimiento reportan tareas con tipo, prioridad y descripción; si el tipo bloquea la habitación,
+  pasa a *Mantenimiento* y no se ofrece para llegadas de hoy.
+- **Mis tareas (RF-25):** el personal de mantenimiento ve solo sus tareas (y las libres para tomar), ordenadas por prioridad;
+  las inicia y las termina con el costo de repuestos. Al terminar la última, la habitación vuelve a *Disponible*.

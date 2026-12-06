@@ -26,4 +26,7 @@ public interface FacturaRepository extends JpaRepository<Factura, Integer> {
 
     @Query("SELECT f FROM Factura f WHERE f.reservacion.id = :idReservacion ORDER BY f.id")
     List<Factura> deReservacion(@Param("idReservacion") Integer idReservacion);
+
+    @Query("SELECT f FROM Factura f WHERE f.reservacionSalon.id = :idEvento ORDER BY f.id")
+    List<Factura> deEvento(@Param("idEvento") Integer idEvento);
 }

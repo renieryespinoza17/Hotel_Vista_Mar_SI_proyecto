@@ -40,7 +40,7 @@
                         <td th:text="${#temporals.format(f.fechaEmision, 'dd/MM/yyyy HH:mm')}">01/01</td>
                         <td th:text="${f.cliente.nombreCompleto}">Cliente</td>
                         <td th:text="${f.tipo}">Final</td>
-                        <td class="small" th:text="${f.reservacion != null ? 'Hospedaje ' + f.reservacion.codigo : 'Evento'}">Hospedaje</td>
+                        <td class="small" th:text="${f.reservacion != null ? 'Hospedaje ' + f.reservacion.codigo : (f.reservacionSalon != null ? 'Evento ' + f.reservacionSalon.codigo : '—')}">Hospedaje</td>
                         <td class="text-end text-nowrap fw-semibold" th:text="'L ' + ${#numbers.formatDecimal(f.total, 1, 'COMMA', 2, 'POINT')}">L 0</td>
                         <td><span class="badge" th:classappend="${f.anulada} ? 'text-bg-danger' : 'text-bg-success'" th:text="${f.estado}">Emitida</span></td>
                         <td class="text-end"><a th:href="@{/facturas/{id}(id=${f.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>

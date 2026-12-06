@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Comprobante de evento')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3 no-print">
+        <div>
+            <div class="hvm-tag">SALONES Y EVENTOS</div>
+            <h1 class="h4 fw-bold mb-0">Comprobante de reservación de salón</h1>
+            <p class="small text-muted mb-0">Para PDF: Imprimir → destino "Guardar como PDF".</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/eventos/{id}(id=${r.id})}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Evento</a>
+            <button type="button" class="btn hvm-btn-primary rounded-pill px-3" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir / PDF</button>
+        </div>
+    </div>
+
+    <div class="card hvm-card col-xl-8 hvm-factura">
+        <div class="card-body p-4">
+            <div th:if="${cancelacion != null}" class="hvm-sello-anulada">CANCELADO</div>
+            <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
+                <div>
+                    <div class="h5 fw-bold mb-0">HOTEL VISTA MAR</div>
+                    <div class="small">Choluteca, Honduras · Salones de eventos</div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold">COMPROBANTE DE RESERVACIÓN</div>
+                    <div class="font-monospace fs-5" th:text="${r.codigo}">EV-2026-0001</div>
+                    <div class="small">Estado: <b th:text="${r.estado.nombre}">Confirmada</b></div>
+                </div>
+            </div>
+            <div class="row small mb-3">
+                <div class="col-sm-6">
+                    <div><b>Cliente:</b> <span th:text="${r.cliente.nombreCompleto}"></span></div>
+                    <div><b th:text="${r.cliente.tipoDocumento.nombre} + ':'">DNI:</b> <span th:text="${r.cliente.numeroDocumento}"></span></div>
+                    <div><b>Teléfono:</b> <span th:text="${r.cliente.telefono}"></span></div>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <div><b>Salón:</b> <span th:text="${r.salon.nombre}"></span></div>
+                    <div><b>Fecha:</b> <span th:text="${#temporals.format(r.fechaEvento, 'dd/MM/yyyy')}"></span>
+                        · <span th:text="${r.horaInicio} + ' a ' + ${r.horaFin}"></span></div>
+                    <div><b>Evento:</b> <span th:text="${r.tipoEvento.nombre}"></span> · <span th:text="${r.numInvitados}"></span> invitados</div>
+                </div>
+            </div>
+            <table class="table table-sm">
+                <thead class="table-light"><tr><th>Concepto</th><th class="text-end">Cant.</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
+                <tbody>
+                <tr>
+                    <td th:text="'Alquiler del salón (' + ${r.horas} + ' h)'">Salón</td>
+                    <td class="text-end" th:text="${r.horas}">4</td>
+                    <td class="text-end" th:text="'L ' + ${r.precioHora}">L 0</td>
+                    <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(r.subtotalSalon, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                </tr>
+                <tr th:each="x : ${r.servicios}">
+                    <td th:text="${x.servicio.nombre}">Servicio</td>
+                    <td class="text-end" th:text="${x.cantidad}">1</td>
+                    <td class="text-end" th:text="'L ' + ${x.precioUnitario}">L 0</td>
+                    <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(x.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr><td colspan="3" class="text-end">Subtotal</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(r.subtotalEvento, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                <tr><td colspan="3" class="text-end">ISV 15 %</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(isv, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                <tr class="fw-bold fs-5"><td colspan="3" class="text-end">Total</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(totalEvento, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                <tr><td colspan="3" class="text-end">Anticipo requerido (50 %, sin ISV)</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(r.anticipoRequerido, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                </tfoot>
+            </table>
+            <div class="small mb-3" th:if="${!#lists.isEmpty(facturas)}">
+                <b>Pagos facturados:</b>
+                <span th:each="f, st : ${facturas}"><span th:text="${f.tipo} + ' ' + ${f.numero} + ' L ' + ${f.total} + (${f.anulada} ? ' (anulada)' : '')"></span><span th:if="${!st.last}"> · </span></span>
+            </div>
+            <div class="small mb-3" th:if="${cancelacion != null}">
+                <b>Cancelado</b> el <span th:text="${#temporals.format(cancelacion.fechaCancelacion, 'dd/MM/yyyy')}"></span>:
+                reembolso L <span th:text="${cancelacion.montoReembolso}"></span>, retenido L <span th:text="${cancelacion.montoRetenido}"></span>.
+            </div>
+            <div class="small border rounded p-2 bg-light">
+                <b>Condiciones:</b> el evento se confirma al pagar el anticipo del 50 %; el saldo se paga el día del evento.
+                Si se cancela, el reembolso depende de los días de anticipación según la política vigente del hotel.
+            </div>
+            <div class="row text-center small pt-5">
+                <div class="col-6"><hr class="mx-4">Firma del cliente</div>
+                <div class="col-6"><hr class="mx-4">Hotel Vista Mar</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

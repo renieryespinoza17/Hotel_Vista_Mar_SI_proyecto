@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Calendario de salones')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">SALONES Y EVENTOS</div>
+            <h1 class="h4 fw-bold mb-0">Calendario de disponibilidad</h1>
+            <p class="text-muted small mb-0">Cada día muestra los horarios ocupados. Haga clic en un día libre para cotizar un evento.</p>
+        </div>
+        <a th:href="@{/eventos}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-list-ul"></i> Lista de eventos</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <div class="card hvm-card">
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+                <div class="btn-group">
+                    <a class="btn btn-outline-dark" th:href="@{/eventos/calendario(mes=${mesAnterior}, salon=${fSalon})}"><i class="bi bi-chevron-left"></i></a>
+                    <span class="btn btn-dark disabled fw-bold" th:text="${nombreMes}">Diciembre 2026</span>
+                    <a class="btn btn-outline-dark" th:href="@{/eventos/calendario(mes=${mesSiguiente}, salon=${fSalon})}"><i class="bi bi-chevron-right"></i></a>
+                </div>
+                <form th:action="@{/eventos/calendario}" method="get" class="d-flex gap-2">
+                    <input type="hidden" name="mes" th:value="${mes}">
+                    <select name="salon" class="form-select" onchange="this.form.submit()">
+                        <option value="">Todos los salones</option>
+                        <option th:each="s : ${salones}" th:value="${s.id}" th:selected="${s.id == fSalon}"
+                                th:text="${s.nombre} + ' (' + ${s.capacidad} + ' pers.)'">Salón</option>
+                    </select>
+                </form>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered hvm-calendario mb-0">
+                    <thead class="table-light text-center small">
+                    <tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="semana : ${semanas}">
+                        <td th:each="d : ${semana}" th:classappend="${d.fecha == null or d.pasado} ? 'hvm-dia-pasado' : ''">
+                            <th:block th:if="${d.fecha != null}">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold" th:classappend="${d.fecha == hoy} ? 'hvm-dia-hoy'" th:text="${d.dia}">1</span>
+                                    <a th:if="${!d.pasado and d.fecha != hoy}" class="small text-decoration-none" title="Cotizar evento este día"
+                                       th:href="@{/eventos/nuevo(fecha=${d.fecha}, salon=${fSalon})}"><i class="bi bi-plus-circle"></i></a>
+                                </div>
+                                <a th:each="e : ${d.eventos}" th:href="@{/eventos/{id}(id=${e.id})}" class="hvm-evento d-block text-decoration-none"
+                                   th:classappend="${e.estado.nombre == 'Confirmada' ? 'hvm-evento-confirmado' : (e.estado.nombre == 'Finalizada' ? 'hvm-evento-finalizado' : 'hvm-evento-pendiente')}"
+                                   th:title="${e.codigo} + ' · ' + ${e.cliente.nombreCompleto} + ' · ' + ${e.estado.nombre}">
+                                    <b th:text="${e.horaInicio} + '–' + ${e.horaFin}">16:00–22:00</b>
+                                    <span class="d-block text-truncate" th:text="${e.salon.nombre}">Salón</span>
+                                </a>
+                                <div th:if="${#lists.isEmpty(d.eventos) and !d.pasado}" class="small text-success">Libre</div>
+                            </th:block>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="small mt-2 d-flex gap-3 flex-wrap">
+                <span><span class="hvm-leyenda hvm-evento-pendiente"></span> Pendiente (sin anticipo)</span>
+                <span><span class="hvm-leyenda hvm-evento-confirmado"></span> Confirmado</span>
+                <span><span class="hvm-leyenda hvm-evento-finalizado"></span> Finalizado</span>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

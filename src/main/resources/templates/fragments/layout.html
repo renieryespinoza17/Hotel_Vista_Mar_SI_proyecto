@@ -61,6 +61,16 @@
                         <i class="bi bi-receipt-cutoff"></i> Facturas
                     </a>
                 </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA')">
+                    <a class="nav-link" th:href="@{/eventos}" th:classappend="${#strings.startsWith(rutaActual, '/eventos') ? 'active' : ''}">
+                        <i class="bi bi-balloon"></i> Eventos
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCIONISTA','MANTENIMIENTO')">
+                    <a class="nav-link" th:href="@{/tareas}" th:classappend="${#strings.startsWith(rutaActual, '/tareas') ? 'active' : ''}">
+                        <i class="bi bi-tools"></i> Tareas
+                    </a>
+                </li>
                 <!-- Los demás módulos se agregan aquí paso a paso -->
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMINISTRADOR')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"

@@ -48,6 +48,10 @@ public class SecurityConfig {
                 // Paso 4: estadías, caja y facturas. Anular una factura es solo del administrador (RF-34)
                 .requestMatchers(HttpMethod.POST, "/facturas/*/anular").hasRole("ADMINISTRADOR")
                 .requestMatchers("/estadias/**", "/caja/**", "/facturas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                // Paso 5: eventos y tareas. Asignar o cancelar tareas es de recepción y administración
+                .requestMatchers("/eventos/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                .requestMatchers(HttpMethod.POST, "/tareas/*/asignar", "/tareas/*/cancelar").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA")
+                .requestMatchers("/tareas/**").hasAnyRole("ADMINISTRADOR", "RECEPCIONISTA", "MANTENIMIENTO")
                 // Las reglas de los demás módulos se agregan aquí a medida que se construyen
                 .anyRequest().authenticated())
             .formLogin(form -> form

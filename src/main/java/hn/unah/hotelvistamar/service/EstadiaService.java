@@ -24,7 +24,8 @@ import java.util.List;
  *  - todas las habitaciones de la reservación deben estar Disponibles (limpias y sin mantenimiento);
  *  - si el huésped entra el día de llegada antes de las 15:00 se cobra el recargo de check-in anticipado del tipo;
  *  - los consumos solo se cargan mientras la reservación está En curso y con servicios de habitación activos;
- *  - el check-out exige turno de caja abierto, CAI vigente y el pago completo; todo se guarda en una sola transacción.
+ *  - el check-out exige turno de caja abierto, CAI vigente y el pago completo; todo se guarda en una sola transacción;
+ *  - al salir, cada habitación queda Sucia con su tarea de limpieza creada automáticamente (RF-23).
  */
 @Service
 public class EstadiaService {
@@ -39,13 +40,15 @@ public class EstadiaService {
     private final ConsumoServicioRepository consumos;
     private final FacturacionService facturacion;
     private final CajaService caja;
+    private final TareaService tareas;
     private final BitacoraService bitacora;
     private final SesionService sesion;
 
     public EstadiaService(ReservacionRepository reservaciones, EstadoReservacionRepository estadosReservacion,
                           EstadoHabitacionRepository estadosHabitacion, HabitacionRepository habitaciones,
                           ServicioRepository servicios, ConsumoServicioRepository consumos,
-                          FacturacionService facturacion, CajaService caja, BitacoraService bitacora, SesionService sesion) {
+                          FacturacionService facturacion, CajaService caja, TareaService tareas,
+                          BitacoraService bitacora, SesionService sesion) {
         this.reservaciones = reservaciones;
         this.estadosReservacion = estadosReservacion;
         this.estadosHabitacion = estadosHabitacion;
@@ -54,6 +57,7 @@ public class EstadiaService {
         this.consumos = consumos;
         this.facturacion = facturacion;
         this.caja = caja;
+        this.tareas = tareas;
         this.bitacora = bitacora;
         this.sesion = sesion;
     }
@@ -261,6 +265,7 @@ public class EstadiaService {
             Habitacion h = rh.getHabitacion();
             h.setEstado(sucia);
             habitaciones.save(h);
+            tareas.crearLimpiezaDeSalida(h, r.getCodigo());   // RF-23
         }
         r.setEstado(estadoReservacion(EstadoReservacion.FINALIZADA));
         reservaciones.save(r);

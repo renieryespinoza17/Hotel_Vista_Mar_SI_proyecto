@@ -7,4 +7,6 @@ public interface CancelacionRepository extends JpaRepository<Cancelacion, Intege
 
     java.util.Optional<Cancelacion> findByReservacion_Id(Integer idReservacion);
 
+
+    java.util.Optional<hn.unah.hotelvistamar.model.Cancelacion> findByReservacionSalon_Id(Integer idResSalon);
 }

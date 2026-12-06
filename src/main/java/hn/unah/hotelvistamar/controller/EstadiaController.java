@@ -102,7 +102,8 @@ public class EstadiaController {
                 if (form.getEfectivoRecibido() != null && "Efectivo".equals(facturacion.metodo(form.getIdMetodo()).getNombre())) {
                     cambio = " Cambio a entregar: L " + form.getEfectivoRecibido().subtract(f.getTotal()) + ".";
                 }
-                ra.addFlashAttribute("exito", "Check-out completo. Factura " + f.getNumero() + " por L " + f.getTotal() + "." + cambio);
+                ra.addFlashAttribute("exito", "Check-out completo. Factura " + f.getNumero() + " por L " + f.getTotal() + "." + cambio
+                        + " Las habitaciones quedaron Sucias con su tarea de limpieza.");
                 return "redirect:/facturas/" + f.getId();
             } catch (ReglaNegocioException e) {
                 Formularios.agregarError(br, e);

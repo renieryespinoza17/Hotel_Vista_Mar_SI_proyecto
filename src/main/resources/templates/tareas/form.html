@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reportar tarea')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">LIMPIEZA Y MANTENIMIENTO</div>
+            <h1 class="h4 fw-bold mb-0">Reportar tarea o desperfecto</h1>
+        </div>
+        <a th:href="@{/tareas}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-arrow-left"></i> Tareas</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card col-lg-8">
+        <div class="card-body">
+            <form th:action="@{/tareas/guardar}" th:object="${form}" method="post" novalidate>
+                <div th:if="${#fields.hasGlobalErrors()}">
+                    <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="idHabitacion">Habitación *</label>
+                        <select th:field="*{idHabitacion}" class="form-select" th:classappend="${#fields.hasErrors('idHabitacion')} ? 'is-invalid'">
+                            <option value="">— Seleccione —</option>
+                            <option th:each="h : ${habitaciones}" th:value="${h.id}"
+                                    th:text="${h.numero} + ' · ' + ${h.tipo.nombre} + ' · ' + ${h.estado.nombre}">101</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idHabitacion}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="idTipo">Tipo de tarea *</label>
+                        <select th:field="*{idTipo}" class="form-select" th:classappend="${#fields.hasErrors('idTipo')} ? 'is-invalid'">
+                            <option value="">— Seleccione —</option>
+                            <option th:each="t : ${tipos}" th:value="${t.id}"
+                                    th:text="${t.nombre} + (${t.bloqueaHabitacion} ? ' (saca la habitación de venta)' : '')">Tipo</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idTipo}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold" for="prioridad">Prioridad *</label>
+                        <select th:field="*{prioridad}" class="form-select" th:classappend="${#fields.hasErrors('prioridad')} ? 'is-invalid'">
+                            <option value="Alta">Alta</option>
+                            <option value="Media">Media</option>
+                            <option value="Baja">Baja</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{prioridad}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="descripcion">Descripción *</label>
+                        <textarea th:field="*{descripcion}" class="form-control" rows="3" maxlength="255"
+                                  th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"
+                                  placeholder="Ej.: el aire acondicionado gotea, cambiar bombillo del baño…"></textarea>
+                        <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                    </div>
+                    <div class="col-md-6" th:unless="${esMantenimiento}">
+                        <label class="form-label small fw-semibold" for="idAsignado">Asignar a (opcional)</label>
+                        <select th:field="*{idAsignado}" class="form-select" th:classappend="${#fields.hasErrors('idAsignado')} ? 'is-invalid'">
+                            <option value="">— Sin asignar —</option>
+                            <option th:each="u : ${personal}" th:value="${u.id}" th:text="${u.nombreCompleto}">Empleado</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{idAsignado}"></div>
+                    </div>
+                </div>
+                <p class="small text-muted mt-3">Si el tipo de tarea saca la habitación de venta, la habitación pasa a <b>Mantenimiento</b> y no se ofrece
+                    para reservas de hoy hasta terminar la tarea. Si está ocupada, sigue ocupada y la tarea queda pendiente.</p>
+                <button class="btn hvm-btn-danger rounded-pill px-4"><i class="bi bi-send"></i> Reportar</button>
+            </form>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -40,9 +40,11 @@ public class Factura {
     @JoinColumn(name = "id_reservacion")
     private Reservacion reservacion;
 
-    /** Evento facturado (la entidad ReservacionSalon se agrega en el paso 5). */
-    @Column(name = "id_res_salon")
-    private Integer idResSalon;
+    /** Evento facturado (anticipo o saldo). */
+    @ManyToOne(fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SELECT)
+    @JoinColumn(name = "id_res_salon")
+    private ReservacionSalon reservacionSalon;
 
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_usuario", nullable = false)
@@ -92,8 +94,8 @@ public class Factura {
     public void setCliente(Cliente cliente) { this.cliente = cliente; }
     public Reservacion getReservacion() { return reservacion; }
     public void setReservacion(Reservacion reservacion) { this.reservacion = reservacion; }
-    public Integer getIdResSalon() { return idResSalon; }
-    public void setIdResSalon(Integer idResSalon) { this.idResSalon = idResSalon; }
+    public ReservacionSalon getReservacionSalon() { return reservacionSalon; }
+    public void setReservacionSalon(ReservacionSalon reservacionSalon) { this.reservacionSalon = reservacionSalon; }
     public Usuario getUsuario() { return usuario; }
     public void setUsuario(Usuario usuario) { this.usuario = usuario; }
     public String getTipo() { return tipo; }

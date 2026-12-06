@@ -117,14 +117,14 @@ public class FacturacionService {
      * (check-out, anticipo de evento…), para que factura, pago y cambios de estado se guarden juntos (RNF-12).
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public Factura emitir(Cliente cliente, Reservacion reservacion, Integer idResSalon, String tipo,
+    public Factura emitir(Cliente cliente, Reservacion reservacion, ReservacionSalon evento, String tipo,
                           List<FacturaDetalle> lineas, BigDecimal baseTurismo) {
         if (lineas == null || lineas.isEmpty())
             throw new ReglaNegocioException("La factura no tiene líneas.");
         Factura f = new Factura();
         f.setCliente(cliente);
         f.setReservacion(reservacion);
-        f.setIdResSalon(idResSalon);
+        f.setReservacionSalon(evento);
         f.setTipo(tipo);
         f.setUsuario(sesion.usuarioActual());
         BigDecimal subtotal = lineas.stream().map(FacturaDetalle::getSubtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -155,6 +155,25 @@ public class FacturacionService {
         p.setReferencia(ref);
         return pagos.save(p);
     }
+
+    /** RF-16 · Devuelve dinero al cliente por una cancelación, en el turno abierto del usuario. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Pago reembolsar(Factura f, MetodoPago metodo, BigDecimal monto, String referencia, Cancelacion cancelacion) {
+        String ref = Textos.limpiar(referencia);
+        if (Boolean.TRUE.equals(metodo.getRequiereReferencia()) && ref == null)
+            throw new ReglaNegocioException("referencia", "Con " + metodo.getNombre() + " hay que anotar el número de la transferencia o del voucher.");
+        Pago p = new Pago();
+        p.setFactura(f);
+        p.setMetodo(metodo);
+        p.setTurno(caja.turnoObligatorio());
+        p.setCancelacion(cancelacion);
+        p.setTipo(Pago.REEMBOLSO);
+        p.setMonto(monto);
+        p.setReferencia(ref);
+        return pagos.save(p);
+    }
+
+    public List<Factura> deEvento(Integer idEvento) { return facturas.deEvento(idEvento); }
 
     // =================================================================== RF-34 · anular
 

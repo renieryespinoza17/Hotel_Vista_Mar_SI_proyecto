@@ -18,9 +18,10 @@ public class Cancelacion {
     @JoinColumn(name = "id_reservacion")
     private Reservacion reservacion;
 
-    /** Evento cancelado (la entidad ReservacionSalon se agrega en el paso 5). */
-    @Column(name = "id_res_salon")
-    private Integer idResSalon;
+    /** Evento cancelado. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_res_salon")
+    private ReservacionSalon reservacionSalon;
 
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_politica", nullable = false)
@@ -48,8 +49,8 @@ public class Cancelacion {
     public Integer getId() { return id; }
     public Reservacion getReservacion() { return reservacion; }
     public void setReservacion(Reservacion reservacion) { this.reservacion = reservacion; }
-    public Integer getIdResSalon() { return idResSalon; }
-    public void setIdResSalon(Integer idResSalon) { this.idResSalon = idResSalon; }
+    public ReservacionSalon getReservacionSalon() { return reservacionSalon; }
+    public void setReservacionSalon(ReservacionSalon reservacionSalon) { this.reservacionSalon = reservacionSalon; }
     public PoliticaCancelacion getPolitica() { return politica; }
     public void setPolitica(PoliticaCancelacion politica) { this.politica = politica; }
     public Usuario getUsuario() { return usuario; }

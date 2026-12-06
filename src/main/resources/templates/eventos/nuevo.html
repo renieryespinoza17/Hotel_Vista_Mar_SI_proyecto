@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nuevo evento')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">SALONES Y EVENTOS</div>
+            <h1 class="h4 fw-bold mb-0">Cotizar y registrar un evento</h1>
+            <p class="text-muted small mb-0">1. Llene los datos y presione <b>Cotizar</b>. 2. Revise el precio y el anticipo. 3. Elija el cliente y <b>Registre</b>.</p>
+        </div>
+        <a th:href="@{/eventos/calendario}" class="btn btn-outline-secondary rounded-pill px-3"><i class="bi bi-calendar3"></i> Calendario</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+
+    <form th:action="@{/eventos/cotizar}" th:object="${form}" method="post" novalidate>
+        <div class="row g-3">
+            <div class="col-lg-7">
+                <div class="card hvm-card mb-3">
+                    <div class="card-body">
+                        <div th:if="${#fields.hasGlobalErrors()}">
+                            <div class="alert alert-danger small py-2" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+                        </div>
+                        <h2 class="h6 fw-bold mb-3"><i class="bi bi-easel"></i> Salón y horario</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" for="idSalon">Salón *</label>
+                                <select th:field="*{idSalon}" class="form-select" th:classappend="${#fields.hasErrors('idSalon')} ? 'is-invalid'">
+                                    <option value="">— Seleccione —</option>
+                                    <option th:each="s : ${salones}" th:value="${s.id}"
+                                            th:text="${s.nombre} + ' · ' + ${s.capacidad} + ' pers. · L ' + ${s.precioHora} + '/hora'">Salón</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idSalon}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" for="idTipoEvento">Tipo de evento *</label>
+                                <select th:field="*{idTipoEvento}" class="form-select" th:classappend="${#fields.hasErrors('idTipoEvento')} ? 'is-invalid'">
+                                    <option value="">— Seleccione —</option>
+                                    <option th:each="t : ${tiposEvento}" th:value="${t.id}" th:text="${t.nombre}">Boda</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idTipoEvento}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="fechaEvento">Fecha *</label>
+                                <input type="date" th:field="*{fechaEvento}" class="form-control" th:min="${manana}"
+                                       th:classappend="${#fields.hasErrors('fechaEvento')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{fechaEvento}"></div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold" for="horaInicio">Inicio *</label>
+                                <input type="time" th:field="*{horaInicio}" class="form-control" min="06:00" max="23:30" step="1800"
+                                       th:classappend="${#fields.hasErrors('horaInicio')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold" for="horaFin">Fin *</label>
+                                <input type="time" th:field="*{horaFin}" class="form-control" min="06:30" max="23:30" step="1800"
+                                       th:classappend="${#fields.hasErrors('horaFin')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{horaFin}"></div>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-semibold" for="numInvitados">Invitados *</label>
+                                <input type="number" th:field="*{numInvitados}" class="form-control" min="1" max="2000"
+                                       th:classappend="${#fields.hasErrors('numInvitados')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:errors="*{numInvitados}"></div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">Horario de 06:00 a 23:30 en horas en punto o medias horas; de 1 a 16 horas por evento.</p>
+                    </div>
+                </div>
+
+                <div class="card hvm-card mb-3">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-3"><i class="bi bi-stars"></i> Decoración, catering y audiovisual</h2>
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Servicio</th><th>Categoría</th><th class="text-end">Precio</th><th style="width: 130px">Cantidad</th></tr></thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(form.servicios)}"><td colspan="4" class="text-muted text-center">No hay servicios de eventos activos.</td></tr>
+                            <tr th:each="l, st : *{servicios}" th:with="s=${serviciosPorId[l.idServicio]}">
+                                <td>
+                                    <input type="hidden" th:field="*{servicios[__${st.index}__].idServicio}">
+                                    <span th:text="${s.nombre}">Servicio</span>
+                                </td>
+                                <td class="small text-muted" th:text="${s.categoria.nombre}">Catering</td>
+                                <td class="text-end small text-nowrap" th:text="'L ' + ${s.precio} + ' ' + ${s.unidad}">L 0</td>
+                                <td>
+                                    <input type="number" th:field="*{servicios[__${st.index}__].cantidad}" class="form-control form-control-sm"
+                                           min="0" step="any" placeholder="0"
+                                           th:classappend="${#fields.hasErrors('servicios[__${st.index}__].cantidad')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:errors="*{servicios[__${st.index}__].cantidad}"></div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <p class="small text-muted mt-2 mb-0">Deje en 0 lo que no se contrata. Los servicios "por persona" no pueden pasar del número de invitados; los "por evento" se contratan una vez.</p>
+                    </div>
+                </div>
+
+                <div class="card hvm-card">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-3"><i class="bi bi-person"></i> Cliente</h2>
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <label class="form-label small fw-semibold" for="idCliente">Cliente * (para registrar)</label>
+                                <select th:field="*{idCliente}" class="form-select" th:classappend="${#fields.hasErrors('idCliente')} ? 'is-invalid'">
+                                    <option value="">— Seleccione —</option>
+                                    <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.apellido} + ', ' + ${c.nombre} + ' · ' + ${c.numeroDocumento}">Cliente</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idCliente}"></div>
+                                <a class="small" th:href="@{/clientes/nuevo}" target="_blank">¿Cliente nuevo? Regístrelo aquí</a>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label small fw-semibold" for="observaciones">Observaciones</label>
+                                <textarea th:field="*{observaciones}" class="form-control" rows="2" maxlength="255"
+                                          th:classappend="${#fields.hasErrors('observaciones')} ? 'is-invalid'"
+                                          placeholder="Montaje, menú, horario de decoración…"></textarea>
+                                <div class="invalid-feedback" th:errors="*{observaciones}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card hvm-card mb-3">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-3"><i class="bi bi-calculator"></i> Cotización</h2>
+                        <div th:if="${cotizacion == null}" class="text-muted small mb-3">Complete los datos y presione <b>Cotizar</b> para ver el precio.</div>
+                        <table th:if="${cotizacion != null}" class="table table-sm mb-3">
+                            <tbody>
+                            <tr>
+                                <td><span th:text="${cotizacion.salon.nombre}">Salón</span>
+                                    <div class="small text-muted" th:text="${cotizacion.horas} + ' h × L ' + ${cotizacion.salon.precioHora}"></div></td>
+                                <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cotizacion.subtotalSalon, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                            </tr>
+                            <tr th:each="x : ${cotizacion.servicios}">
+                                <td><span th:text="${x.servicio.nombre}">Servicio</span>
+                                    <div class="small text-muted" th:text="${x.cantidad} + ' × L ' + ${x.precioUnitario}"></div></td>
+                                <td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(x.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr><td class="text-end">Subtotal</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cotizacion.subtotal, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                            <tr><td class="text-end">ISV 15 %</td><td class="text-end" th:text="'L ' + ${#numbers.formatDecimal(cotizacion.isv, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                            <tr class="fs-5"><td class="text-end fw-bold">Total del evento</td><td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(cotizacion.total, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                            <tr class="table-warning"><td class="text-end fw-bold">Anticipo 50 % (sin ISV)</td><td class="text-end fw-bold" th:text="'L ' + ${#numbers.formatDecimal(cotizacion.anticipo, 1, 'COMMA', 2, 'POINT')}">L 0</td></tr>
+                            </tfoot>
+                        </table>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn hvm-btn-primary rounded-pill"><i class="bi bi-calculator"></i> Cotizar</button>
+                            <button type="submit" class="btn hvm-btn-danger rounded-pill" th:formaction="@{/eventos/guardar}" th:if="${cotizacion != null}">
+                                <i class="bi bi-check2-circle"></i> Registrar evento
+                            </button>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">El evento queda <b>Pendiente</b> hasta que se cobre el anticipo; el saldo se cobra el día del evento.</p>
+                    </div>
+                </div>
+
+                <div class="card hvm-card" th:if="${form.idSalon != null and form.fechaEvento != null}">
+                    <div class="card-body">
+                        <h2 class="h6 fw-bold mb-2"><i class="bi bi-clock"></i> Ocupación del salón ese día</h2>
+                        <div th:if="${#lists.isEmpty(ocupados)}" class="small text-success"><i class="bi bi-check-circle"></i> El salón está libre todo el día.</div>
+                        <ul class="list-unstyled small mb-0" th:unless="${#lists.isEmpty(ocupados)}">
+                            <li th:each="o : ${ocupados}"><i class="bi bi-x-circle text-danger"></i>
+                                Ocupado de <b th:text="${o.horaInicio}"></b> a <b th:text="${o.horaFin}"></b>
+                                (<span th:text="${o.codigo}"></span>, <span th:text="${o.estado.nombre}"></span>)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

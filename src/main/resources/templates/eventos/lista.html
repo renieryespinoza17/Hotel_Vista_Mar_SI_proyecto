@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Eventos')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">SALONES Y EVENTOS</div>
+            <h1 class="h4 fw-bold mb-0">Eventos</h1>
+            <p class="text-muted small mb-0">Reservaciones de salones con su cotización, anticipo y cancelación.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/eventos/calendario}" class="btn btn-outline-dark rounded-pill px-3"><i class="bi bi-calendar3"></i> Calendario</a>
+            <a th:href="@{/eventos/nuevo}" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-plus-lg"></i> Nuevo evento</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <form th:action="@{/eventos}" method="get" class="row g-2 mb-3">
+                <div class="col-md-3"><input type="search" name="q" th:value="${q}" class="form-control" maxlength="60" placeholder="Código o cliente"></div>
+                <div class="col-md-2">
+                    <select name="salon" class="form-select">
+                        <option value="">Todos los salones</option>
+                        <option th:each="s : ${salones}" th:value="${s.id}" th:text="${s.nombre}" th:selected="${s.id == fSalon}">Salón</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == fEstado}">Estado</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2"><input type="date" name="desde" th:value="${desde}" class="form-control" title="Evento desde"></div>
+                <div class="col-6 col-md-2"><input type="date" name="hasta" th:value="${hasta}" class="form-control" title="Evento hasta"></div>
+                <div class="col-auto">
+                    <button class="btn hvm-btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+                    <a th:href="@{/eventos}" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Código</th><th>Fecha</th><th>Horario</th><th>Salón</th><th>Cliente</th><th>Tipo</th><th>Invitados</th><th class="text-end">Subtotal</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${eventos.empty}"><td colspan="10" class="text-center text-muted py-4">No hay eventos con esos filtros.</td></tr>
+                    <tr th:each="r : ${eventos.content}">
+                        <td class="fw-bold font-monospace" th:text="${r.codigo}">EV</td>
+                        <td th:text="${#temporals.format(r.fechaEvento, 'dd/MM/yyyy')}">01/01</td>
+                        <td class="text-nowrap" th:text="${r.horaInicio} + ' – ' + ${r.horaFin}">16:00</td>
+                        <td th:text="${r.salon.nombre}">Salón</td>
+                        <td th:text="${r.cliente.nombreCompleto}">Cliente</td>
+                        <td th:text="${r.tipoEvento.nombre}">Boda</td>
+                        <td th:text="${r.numInvitados}">100</td>
+                        <td class="text-end text-nowrap" th:text="'L ' + ${#numbers.formatDecimal(r.subtotalEvento, 1, 'COMMA', 2, 'POINT')}">L 0</td>
+                        <td><span class="badge" th:classappend="${'hvm-res-' + #strings.toLowerCase(#strings.replace(r.estado.nombre, ' ', '-'))}" th:text="${r.estado.nombre}">Estado</span></td>
+                        <td class="text-end"><a th:href="@{/eventos/{id}(id=${r.id})}" class="btn btn-sm btn-outline-dark">Ver</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${eventos.totalPages > 1}" class="mt-3">
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <li class="page-item" th:classappend="${eventos.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/eventos(q=${q}, salon=${fSalon}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${eventos.number - 1})}">Anterior</a></li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, eventos.totalPages - 1)}" th:classappend="${i == eventos.number} ? 'active'">
+                        <a class="page-link" th:href="@{/eventos(q=${q}, salon=${fSalon}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${i})}" th:text="${i + 1}">1</a></li>
+                    <li class="page-item" th:classappend="${eventos.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/eventos(q=${q}, salon=${fSalon}, estado=${fEstado}, desde=${desde}, hasta=${hasta}, pagina=${eventos.number + 1})}">Siguiente</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

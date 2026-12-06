@@ -72,3 +72,20 @@ body { color: var(--hvm-texto); }
     main { padding: 0 !important; }
     .col-xl-8 { width: 100% !important; }
 }
+
+/* ---------- Paso 5: calendario de salones y tareas ---------- */
+.hvm-calendario td { width: 14.28%; height: 110px; vertical-align: top; padding: .4rem; font-size: .85rem; }
+.hvm-dia-pasado { background: #f9fafb; color: #9ca3af; }
+.hvm-dia-hoy { background: var(--hvm-rojo); color: #fff; border-radius: 999px; padding: 0 .45rem; }
+.hvm-evento { border-radius: 8px; padding: .2rem .4rem; margin-bottom: .25rem; font-size: .75rem; line-height: 1.2; }
+.hvm-evento-pendiente { background: #fef3c7; color: #92400e; }
+.hvm-evento-confirmado { background: #dbeafe; color: #1e40af; }
+.hvm-evento-finalizado { background: #e5e7eb; color: #374151; }
+.hvm-leyenda { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; }
+.hvm-prio-alta { background: #fee2e2; color: #991b1b; }
+.hvm-prio-media { background: #fef3c7; color: #92400e; }
+.hvm-prio-baja { background: #e0f2fe; color: #075985; }
+.hvm-tarea { border-left: 4px solid #e5e7eb; }
+.hvm-tarea.alta { border-left-color: #dc2626; }
+.hvm-tarea.media { border-left-color: #f59e0b; }
+.hvm-tarea.baja { border-left-color: #0ea5e9; }

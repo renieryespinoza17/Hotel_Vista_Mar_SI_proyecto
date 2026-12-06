@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tareas')}"></head>
+<body class="hvm-bg">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container-fluid px-4 py-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <div>
+            <div class="hvm-tag">LIMPIEZA Y MANTENIMIENTO</div>
+            <h1 class="h4 fw-bold mb-0">Tareas de habitaciones</h1>
+            <p class="text-muted small mb-0">Ordenadas por prioridad. Las limpiezas de salida se crean solas al hacer el check-out.</p>
+        </div>
+        <a th:href="@{/tareas/nueva}" class="btn hvm-btn-danger rounded-pill px-3"><i class="bi bi-plus-lg"></i> Reportar tarea</a>
+    </div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
+    <div class="card hvm-card">
+        <div class="card-body">
+            <form th:action="@{/tareas}" method="get" class="row g-2 mb-3">
+                <div class="col-6 col-md-2"><input type="text" name="habitacion" th:value="${fHabitacion}" class="form-control" maxlength="5" placeholder="Habitación"></div>
+                <div class="col-6 col-md-2">
+                    <select name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}" th:selected="${e.id == fEstado}">Estado</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select name="tipo" class="form-select">
+                        <option value="">Todos los tipos</option>
+                        <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}" th:selected="${t.id == fTipo}">Tipo</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <select name="prioridad" class="form-select">
+                        <option value="">Toda prioridad</option>
+                        <option th:each="p : ${ {'Alta','Media','Baja'} }" th:value="${p}" th:text="${p}" th:selected="${p == fPrioridad}">Alta</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn hvm-btn-primary" type="submit"><i class="bi bi-funnel"></i> Filtrar</button>
+                    <a th:href="@{/tareas(habitacion='')}" class="btn btn-outline-secondary">Ver todas</a>
+                    <a th:href="@{/tareas}" class="btn btn-outline-secondary">Por hacer</a>
+                </div>
+            </form>
+            <p class="small text-muted" th:if="${soloActivas}"><i class="bi bi-info-circle"></i> Mostrando las tareas pendientes y en proceso.</p>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Hab.</th><th>Tipo</th><th>Prioridad</th><th>Descripción</th><th>Reportó</th><th>Asignada a</th><th>Estado</th><th class="text-end">Costo</th><th style="min-width: 220px"></th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(tareas)}"><td colspan="9" class="text-center text-muted py-4">No hay tareas con esos filtros.</td></tr>
+                    <tr th:each="t : ${tareas}">
+                        <td>
+                            <span class="fw-bold" th:text="${t.habitacion.numero}">101</span>
+                            <span class="badge hvm-estado d-block mt-1" th:classappend="${'hvm-estado-' + #strings.toLowerCase(#strings.replace(t.habitacion.estado.nombre, ' ', '-'))}"
+                                  th:text="${t.habitacion.estado.nombre}">Sucia</span>
+                        </td>
+                        <td class="small" th:text="${t.tipo.nombre}">Limpieza</td>
+                        <td><span class="badge" th:classappend="${'hvm-prio-' + #strings.toLowerCase(t.prioridad)}" th:text="${t.prioridad}">Media</span></td>
+                        <td class="small" th:text="${t.descripcion}">Descripción</td>
+                        <td class="small">
+                            <span th:text="${t.reporta.nombreCompleto}">Usuario</span>
+                            <div class="text-muted" th:text="${#temporals.format(t.fechaReporte, 'dd/MM HH:mm')}">01/01</div>
+                        </td>
+                        <td class="small" th:text="${t.asignado != null ? t.asignado.nombreCompleto : '—'}">—</td>
+                        <td class="small">
+                            <span th:text="${t.estado.nombre}">Pendiente</span>
+                            <div class="text-muted" th:if="${t.fechaFin != null}" th:text="${#temporals.format(t.fechaFin, 'dd/MM HH:mm')}"></div>
+                        </td>
+                        <td class="text-end small" th:text="${t.costo.signum() > 0 ? 'L ' + t.costo : '—'}">—</td>
+                        <td>
+                            <div th:if="${t.activa}" class="d-flex flex-column gap-1">
+                                <form th:action="@{/tareas/{id}/asignar(id=${t.id})}" method="post" class="input-group input-group-sm">
+                                    <select name="idUsuario" class="form-select" required>
+                                        <option value="">Asignar a…</option>
+                                        <option th:each="u : ${personal}" th:value="${u.id}" th:text="${u.nombreCompleto}"
+                                                th:selected="${t.asignado != null and t.asignado.id == u.id}">Empleado</option>
+                                    </select>
+                                    <button class="btn btn-outline-dark" title="Asignar"><i class="bi bi-person-check"></i></button>
+                                </form>
+                                <form th:action="@{/tareas/{id}/cancelar(id=${t.id})}" method="post" class="input-group input-group-sm"
+                                      onsubmit="return confirm('¿Cancelar la tarea?');">
+                                    <input type="text" name="motivo" class="form-control" minlength="5" maxlength="100" required placeholder="Motivo para cancelar">
+                                    <button class="btn btn-outline-danger" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
