@@ -22,14 +22,17 @@ servicios adicionales, facturación con CAI, cierre de caja, mantenimiento de ha
 
 **Opción A · ya tienen un contenedor MySQL en el puerto 3306** (recomendada si ya lo usan):
 
+Lo más seguro es abrir el script en DBeaver y ejecutarlo completo con **Alt + X**.
+
+Desde la terminal (funciona igual en PowerShell, CMD o Linux):
+
 ```bash
 docker ps                                  # ver el nombre del contenedor
-docker exec -i NOMBRE_CONTENEDOR mysql -uroot -pSU_CLAVE < database/hotel_vista_mar.sql
+docker cp database/hotel_vista_mar.sql NOMBRE_CONTENEDOR:/tmp/hotel.sql
+docker exec NOMBRE_CONTENEDOR sh -c "mysql --default-character-set=utf8mb4 -uroot -pSU_CLAVE < /tmp/hotel.sql"
 ```
 
-En Windows con PowerShell: `Get-Content database\hotel_vista_mar.sql | docker exec -i NOMBRE_CONTENEDOR mysql -uroot -pSU_CLAVE`
-
-También se puede abrir el script en DBeaver y ejecutarlo completo con **Alt + X**.
+> No usar `Get-Content ... | docker exec` en PowerShell: convierte las letras con tilde y la ñ en `?`.
 
 **Opción B · contenedor nuevo con este proyecto** (si el puerto 3306 está libre):
 
@@ -205,4 +208,5 @@ En IntelliJ: clic derecho sobre `src/test/java` → **Run 'All Tests'**. No nece
 
 Fotos de [Unsplash](https://unsplash.com) bajo la licencia de Unsplash (uso gratuito):
 fachada del hotel por Valeriia Bugaiova, habitación sencilla por Point3D Commercial Imaging Ltd., Junior Suite por João Emanuel.
-Las fotos de la habitación doble, la suite familiar y el salón también son de Unsplash.
+Gran Salón Vista Mar por Manya Sivanandam y Sala Executive Boardroom por Matt Benson.
+Las fotos de la habitación doble y la suite familiar también son de Unsplash.

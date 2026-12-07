@@ -11,6 +11,14 @@
     <div class="card hvm-card" style="max-width: 860px;">
         <div class="card-body p-4">
             <form th:action="@{/clientes/guardar}" th:object="${form}" method="post" novalidate>
+                <th:block th:if="${volver}">
+                    <input type="hidden" name="volver" value="reserva">
+                    <input type="hidden" name="fechaEntrada" th:if="${rEntrada}" th:value="${rEntrada}">
+                    <input type="hidden" name="fechaSalida" th:if="${rSalida}" th:value="${rSalida}">
+                    <input type="hidden" name="idTipo" th:if="${rTipo}" th:value="${rTipo}">
+                    <div class="alert alert-info py-2 small"><i class="bi bi-info-circle"></i>
+                        Al guardar regresa a la reservación con las mismas fechas y este cliente ya elegido.</div>
+                </th:block>
                 <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2"><div th:each="e : ${#fields.globalErrors()}"><i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${e}">error</span></div></div>
                 <input type="hidden" th:field="*{id}">
                 <h2 class="h6 fw-bold text-muted mb-3">Identificación</h2>
@@ -66,7 +74,7 @@
                     </div>
                 </div>
                 <div class="d-flex gap-2 justify-content-end">
-                    <a th:href="@{/clientes}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <a th:href="${volver} ? @{${urlRegreso}} : @{/clientes}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
                     <button type="submit" class="btn hvm-btn-primary rounded-pill px-4"><i class="bi bi-save"></i> Guardar</button>
                 </div>
             </form>

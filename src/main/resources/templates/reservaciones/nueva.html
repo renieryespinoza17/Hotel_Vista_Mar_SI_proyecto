@@ -108,7 +108,7 @@
                                         th:text="${cl.apellido} + ', ' + ${cl.nombre} + ' · ' + ${cl.numeroDocumento}">Cliente</option>
                             </select>
                             <div class="invalid-feedback" th:errors="*{idCliente}"></div>
-                            <div class="form-text"><a th:href="@{/clientes/nuevo}" target="_blank"><i class="bi bi-person-plus"></i> Registrar cliente nuevo</a> y luego volver a buscar.</div>
+                            <div class="form-text"><a th:href="@{/clientes/nuevo(volver='reserva', fechaEntrada=${form.fechaEntrada}, fechaSalida=${form.fechaSalida}, idTipo=${form.idTipo})}"><i class="bi bi-person-plus"></i> Registrar cliente nuevo</a>: al guardarlo regresa aquí con las mismas fechas.</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label small fw-semibold" for="idCanal">Canal *</label>
